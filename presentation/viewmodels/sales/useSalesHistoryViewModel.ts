@@ -165,7 +165,8 @@ export function useSalesHistoryViewModel(
 ): SalesHistoryViewModel {
   const branchDirectory = useLookupUseCase().getBranches()
   const { t } = useTranslation()
-  const [filters, setFilters] = useState<SalesHistoryFilterState>(defaultFilters)
+  const [filters, setFilters] =
+    useState<SalesHistoryFilterState>(defaultFilters)
 
   const userQuery = useQuery({
     queryKey: ["currentUser"],

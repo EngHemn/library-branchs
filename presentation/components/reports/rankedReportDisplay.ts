@@ -9,7 +9,7 @@ import type {
 } from "@/domain/entities/reports/RankedReportTable"
 import { isRankedReportStatus } from "@/domain/entities/reports/RankedReportTable"
 import type { TranslationKey } from "@/presentation/i18n/messages"
-
+//
 type Translate = (key: TranslationKey) => string
 
 export type RankedStatusTone = "secondary" | "outline" | "destructive"

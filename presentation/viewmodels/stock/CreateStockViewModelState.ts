@@ -7,7 +7,13 @@ export type StockBookOption = {
   author: string
 }
 
-export type CreateStockStatus = "idle" | "loading" | "ready" | "saving" | "saved" | "error"
+export type CreateStockStatus =
+  | "idle"
+  | "loading"
+  | "ready"
+  | "saving"
+  | "saved"
+  | "error"
 
 export type CreateStockViewModelState = {
   status: CreateStockStatus
