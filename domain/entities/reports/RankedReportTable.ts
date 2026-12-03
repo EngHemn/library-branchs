@@ -21,6 +21,8 @@ export type RankedReportTableKind =
   | "bookingsByCategory"
   | "bookingsByAuthor"
   | "bookingsByTranslator"
+  | "needRequests"
+  | "bookActivity"
 
 export type RankedReportView = "orders" | "sales" | "bookings"
 
@@ -64,6 +66,9 @@ export type RankedReportColumnKey =
   | "totalBookings"
   | "lateReturns"
   | "branchesUsed"
+  | "quantity"
+  | "priority"
+  | "requestedBy"
 
 export type RankedReportColumnFormat =
   | "text"
@@ -71,6 +76,7 @@ export type RankedReportColumnFormat =
   | "currency"
   | "date"
   | "status"
+  | "priority"
 
 export type RankedReportStatus =
   | "inStock"
@@ -79,6 +85,15 @@ export type RankedReportStatus =
   | "active"
   | "inactive"
   | "suspended"
+  | "draft"
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "ordered"
+  | "received"
+  | "completed"
+
+export type RankedReportPriority = "low" | "medium" | "high" | "critical"
 
 export type RankedReportCellValue = string | number
 
@@ -89,7 +104,27 @@ const rankedReportStatuses: RankedReportStatus[] = [
   "active",
   "inactive",
   "suspended",
+  "draft",
+  "pending",
+  "approved",
+  "rejected",
+  "ordered",
+  "received",
+  "completed",
 ]
+
+const rankedReportPriorities: RankedReportPriority[] = [
+  "low",
+  "medium",
+  "high",
+  "critical",
+]
+
+export function isRankedReportPriority(
+  value: RankedReportCellValue
+): value is RankedReportPriority {
+  return rankedReportPriorities.some((priority) => priority === value)
+}
 
 export function isRankedReportStatus(
   value: RankedReportCellValue

@@ -3,16 +3,20 @@ import type {
   RankedReportColumnFormat,
   RankedReportColumnKey,
   RankedReportDetailKind,
+  RankedReportPriority,
   RankedReportStatus,
   RankedReportTableKind,
   RankedReportView,
 } from "@/domain/entities/reports/RankedReportTable"
-import { isRankedReportStatus } from "@/domain/entities/reports/RankedReportTable"
+import {
+  isRankedReportPriority,
+  isRankedReportStatus,
+} from "@/domain/entities/reports/RankedReportTable"
 import type { TranslationKey } from "@/presentation/i18n/messages"
-//
+
 type Translate = (key: TranslationKey) => string
 
-export type RankedStatusTone = "secondary" | "outline" | "destructive"
+export type RankedStatusTone = "default" | "secondary" | "outline" | "destructive"
 
 export function rankedTableTitleKey(kind: RankedReportTableKind): TranslationKey {
   return `reports.ranked.tables.${kind}.title` as const
@@ -38,10 +42,30 @@ export function rankedStatusKey(status: RankedReportStatus): TranslationKey {
   return `reports.ranked.statuses.${status}` as const
 }
 
+export function rankedPriorityKey(priority: RankedReportPriority): TranslationKey {
+  return `reports.ranked.priorities.${priority}` as const
+}
+
 export function rankedStatusTone(status: RankedReportStatus): RankedStatusTone {
-  if (status === "outOfStock" || status === "suspended") return "destructive"
-  if (status === "lowStock" || status === "inactive") return "outline"
+  if (status === "outOfStock" || status === "suspended" || status === "rejected") {
+    return "destructive"
+  }
+  if (
+    status === "lowStock" ||
+    status === "inactive" ||
+    status === "draft" ||
+    status === "pending"
+  ) {
+    return "outline"
+  }
   return "secondary"
+}
+
+export function rankedPriorityTone(priority: RankedReportPriority): RankedStatusTone {
+  if (priority === "critical") return "destructive"
+  if (priority === "high") return "default"
+  if (priority === "medium") return "secondary"
+  return "outline"
 }
 
 export function isNumericFormat(format: RankedReportColumnFormat): boolean {
@@ -83,6 +107,10 @@ export function formatRankedCell(
 
   if (format === "status" && isRankedReportStatus(value)) {
     return t(rankedStatusKey(value))
+  }
+
+  if (format === "priority" && isRankedReportPriority(value)) {
+    return t(rankedPriorityKey(value))
   }
 
   return String(value)

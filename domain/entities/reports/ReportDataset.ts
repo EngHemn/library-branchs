@@ -118,6 +118,30 @@ export type ReportMemberRecord = {
   branchesUsed: number
 }
 
+export type ReportNeedStatus =
+  | "draft"
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "ordered"
+  | "received"
+  | "completed"
+
+export type ReportNeedPriority = "low" | "medium" | "high" | "critical"
+
+export type ReportNeedRecord = {
+  needId: string
+  name: string
+  category: string
+  branchId: string
+  branchName: string
+  requestedBy: string
+  quantity: number
+  priority: ReportNeedPriority
+  status: ReportNeedStatus
+  requestedAt: string
+}
+
 export type ReportDataset = {
   catalog: ReportCatalogBook[]
   sales: ReportSaleLine[]
@@ -129,6 +153,7 @@ export type ReportDataset = {
   lowStock: ReportLowStockRecord[]
   bills: ReportBillRecord[]
   members: ReportMemberRecord[]
+  needs: ReportNeedRecord[]
 }
 
 export type ReportScope = {

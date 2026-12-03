@@ -5,9 +5,13 @@ import type {
   RankedReportCellValue,
   RankedReportColumnFormat,
 } from "@/domain/entities/reports/RankedReportTable"
-import { isRankedReportStatus } from "@/domain/entities/reports/RankedReportTable"
+import {
+  isRankedReportPriority,
+  isRankedReportStatus,
+} from "@/domain/entities/reports/RankedReportTable"
 import {
   formatRankedCell,
+  rankedPriorityTone,
   rankedStatusTone,
 } from "@/presentation/components/reports/rankedReportDisplay"
 import { useLocale } from "@/presentation/i18n/useLocale"
@@ -25,6 +29,10 @@ export function RankedReportCell({ value, format }: RankedReportCellProps) {
 
   if (format === "status" && value !== undefined && isRankedReportStatus(value)) {
     return <Badge variant={rankedStatusTone(value)}>{text}</Badge>
+  }
+
+  if (format === "priority" && value !== undefined && isRankedReportPriority(value)) {
+    return <Badge variant={rankedPriorityTone(value)}>{text}</Badge>
   }
 
   return <>{text}</>

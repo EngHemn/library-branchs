@@ -66,6 +66,7 @@ type DataTableProps<TItem, TColumnKey extends string> = {
   tableClassName?: string
   isRowExpanded?: (item: TItem) => boolean
   renderExpandedRow?: (item: TItem) => React.ReactNode
+  keepHeaderWhenEmpty?: boolean
 }
 
 const defaultPageSizeOptions = [5, 10, 20]
@@ -125,6 +126,7 @@ export function DataTable<TItem, TColumnKey extends string>({
   tableClassName,
   isRowExpanded,
   renderExpandedRow,
+  keepHeaderWhenEmpty = false,
 }: DataTableProps<TItem, TColumnKey>) {
   const [sortKey, setSortKey] = React.useState<TColumnKey | null>(
     initialSort?.key ?? null
@@ -188,7 +190,7 @@ export function DataTable<TItem, TColumnKey extends string>({
     }
   }
 
-  if (data.length === 0) {
+  if (data.length === 0 && !keepHeaderWhenEmpty) {
     return (
       <Empty className="min-h-64 rounded-lg border">
         <EmptyHeader>
@@ -246,6 +248,21 @@ export function DataTable<TItem, TColumnKey extends string>({
           </TableRow>
         </TableHeader>
         <TableBody>
+          {visibleData.length === 0 ? (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={columns.length} className="p-0">
+                <Empty className="min-h-48 border-0">
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <InboxIcon />
+                    </EmptyMedia>
+                    <EmptyTitle>{emptyTitle}</EmptyTitle>
+                    <EmptyDescription>{emptyDescription}</EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              </TableCell>
+            </TableRow>
+          ) : null}
           {visibleData.map((item) => {
             const rowId = getRowId(item)
             const isExpanded = isRowExpanded?.(item) ?? false

@@ -23,6 +23,10 @@ import {
   buildInventoryTables,
   buildLowStockTable,
 } from "@/domain/services/reports/buildInventoryTables"
+import {
+  buildBookActivityTable,
+  buildNeedRequestsTable,
+} from "@/domain/services/reports/buildNeedBookTables"
 import { createReportBookIndex } from "@/domain/services/reports/reportScope"
 
 export function buildRankedReportTables(
@@ -51,5 +55,7 @@ export function buildRankedReportTables(
     buildBookingsByDimensionTable(dataset, scope, index, "category"),
     buildBookingsByDimensionTable(dataset, scope, index, "author"),
     buildBookingsByDimensionTable(dataset, scope, index, "translator"),
+    buildNeedRequestsTable(dataset, scope),
+    buildBookActivityTable(dataset, scope, index),
   ]
 }

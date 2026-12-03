@@ -385,6 +385,16 @@ export const reports = {
       noRows: "No records for this report",
       noRowsHint: "Try a wider date range or another branch.",
       viewDetails: "View",
+      recordCount: "{count} records",
+      rank: "Rank",
+      summary: "Summary",
+      openDetails: "View details",
+      priorities: {
+        low: "Low",
+        medium: "Medium",
+        high: "High",
+        critical: "Critical",
+      },
       detailEmpty: "No records to show.",
       views: {
         orders: "Orders",
@@ -406,6 +416,13 @@ export const reports = {
         active: "Active",
         inactive: "Inactive",
         suspended: "Suspended",
+        draft: "Draft",
+        pending: "Pending",
+        approved: "Approved",
+        rejected: "Rejected",
+        ordered: "Ordered",
+        received: "Received",
+        completed: "Completed",
       },
       columns: {
         title: "Book",
@@ -447,6 +464,9 @@ export const reports = {
         totalBookings: "Total bookings",
         lateReturns: "Late returns",
         branchesUsed: "Branches used",
+        quantity: "Quantity",
+        priority: "Priority",
+        requestedBy: "Requested by",
       },
       tables: {
         salesByBook: {
@@ -531,6 +551,14 @@ export const reports = {
           title: "Bookings by Translator",
           description: "Booking demand for each translator",
         },
+        needRequests: {
+          title: "Need Requests",
+          description: "Operational needs requested by each branch, ranked by quantity",
+        },
+        bookActivity: {
+          title: "Book Activity",
+          description: "Sales, orders and bookings for every title in the catalog",
+        },
       },
     },
   },
@@ -586,6 +614,16 @@ export const reports = {
       noRows: "لا توجد سجلات لهذا التقرير",
       noRowsHint: "جرّب نطاق تاريخ أوسع أو فرعاً آخر.",
       viewDetails: "عرض",
+      recordCount: "{count} سجل",
+      rank: "الترتيب",
+      summary: "الملخص",
+      openDetails: "عرض التفاصيل",
+      priorities: {
+        low: "منخفضة",
+        medium: "متوسطة",
+        high: "عالية",
+        critical: "حرجة",
+      },
       detailEmpty: "لا توجد سجلات لعرضها.",
       views: {
         orders: "الطلبيات",
@@ -607,6 +645,13 @@ export const reports = {
         active: "نشط",
         inactive: "غير نشط",
         suspended: "موقوف",
+        draft: "مسودة",
+        pending: "قيد الانتظار",
+        approved: "موافق عليه",
+        rejected: "مرفوض",
+        ordered: "تم الطلب",
+        received: "تم الاستلام",
+        completed: "مكتمل",
       },
       columns: {
         title: "الكتاب",
@@ -648,6 +693,9 @@ export const reports = {
         totalBookings: "إجمالي الحجوزات",
         lateReturns: "الإرجاع المتأخر",
         branchesUsed: "الفروع المستخدمة",
+        quantity: "الكمية",
+        priority: "الأولوية",
+        requestedBy: "مقدم الطلب",
       },
       tables: {
         salesByBook: {
@@ -732,6 +780,14 @@ export const reports = {
           title: "الحجوزات حسب المترجم",
           description: "الطلب على الحجز لكل مترجم",
         },
+        needRequests: {
+          title: "طلبات الاحتياجات",
+          description: "الاحتياجات التشغيلية المطلوبة من كل فرع، مرتبة حسب الكمية",
+        },
+        bookActivity: {
+          title: "نشاط الكتب",
+          description: "المبيعات والطلبيات والحجوزات لكل عنوان في الفهرس",
+        },
       },
     },
   },
@@ -787,6 +843,16 @@ export const reports = {
       noRows: "هیچ تۆمارێک بۆ ئەم ڕاپۆرتە نییە",
       noRowsHint: "مەودایەکی بەرواری فراوانتر یان لقێکی تر تاقی بکەرەوە.",
       viewDetails: "بینین",
+      recordCount: "{count} تۆمار",
+      rank: "ڕیز",
+      summary: "پوختە",
+      openDetails: "بینینی وردەکاری",
+      priorities: {
+        low: "نزم",
+        medium: "مامناوەند",
+        high: "بەرز",
+        critical: "زۆر گرنگ",
+      },
       detailEmpty: "هیچ تۆمارێک نییە بۆ پیشاندان.",
       views: {
         orders: "داواکارییەکان",
@@ -808,6 +874,13 @@ export const reports = {
         active: "چالاک",
         inactive: "ناچالاک",
         suspended: "ڕاگیراو",
+        draft: "ڕەشنووس",
+        pending: "چاوەڕوان",
+        approved: "پەسەندکراو",
+        rejected: "ڕەتکراوە",
+        ordered: "داواکراو",
+        received: "وەرگیراو",
+        completed: "تەواو",
       },
       columns: {
         title: "کتێب",
@@ -849,6 +922,9 @@ export const reports = {
         totalBookings: "کۆی حیجزەکان",
         lateReturns: "گەڕاندنەوەی دواکەوتوو",
         branchesUsed: "لقە بەکارهاتووەکان",
+        quantity: "بڕ",
+        priority: "گرنگی",
+        requestedBy: "داواکار",
       },
       tables: {
         salesByBook: {
@@ -932,6 +1008,14 @@ export const reports = {
         bookingsByTranslator: {
           title: "حیجز بەپێی وەرگێڕ",
           description: "داواکاری حیجز بۆ هەر وەرگێڕێک",
+        },
+        needRequests: {
+          title: "داواکارییەکانی پێداویستی",
+          description: "پێداویستییە کارگێڕییەکانی هەر لقێک، ڕیزکراو بەپێی بڕ",
+        },
+        bookActivity: {
+          title: "چالاکی کتێب",
+          description: "فرۆشتن، داواکاری و حیجز بۆ هەر ناونیشانێک لە کەتەلۆگ",
         },
       },
     },

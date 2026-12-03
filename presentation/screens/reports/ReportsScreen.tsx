@@ -217,11 +217,6 @@ export function ReportsScreen({ authUseCase, getReportsUseCase }: ReportsScreenP
 
                   <ReportsSummaryCards kpis={tabKpis} />
 
-                  <RankedReportTablesSection
-                    tables={tabRankedTables}
-                    onToggleDirection={viewModel.toggleRankDirection}
-                  />
-
                   {tabCharts.length > 0 ? (
                     <div className="grid gap-4 md:grid-cols-2">
                       {tabCharts.map((chart) => (
@@ -246,6 +241,11 @@ export function ReportsScreen({ authUseCase, getReportsUseCase }: ReportsScreenP
                       ))}
                     </div>
                   ) : null}
+
+                  <RankedReportTablesSection
+                    tables={tabRankedTables}
+                    onToggleDirection={viewModel.toggleRankDirection}
+                  />
                 </TabsContent>
               )
             })}

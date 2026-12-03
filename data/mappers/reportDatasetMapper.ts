@@ -2,6 +2,7 @@ import { fakeBills } from "@/data/fake/fakeBills"
 import { fakeBookings } from "@/data/fake/fakeBookings"
 import { getFakeGroupSalesHistoryByGroupId } from "@/data/fake/fakeGroupSalesHistory"
 import { fakeGroups } from "@/data/fake/fakeGroups"
+import { fakeNeeds } from "@/data/fake/fakeNeeds"
 import { getFakeMemberDetailList } from "@/data/fake/fakeMemberDetails"
 import { fakeOrders } from "@/data/fake/fakeOrders"
 import { fakeSaleBooks } from "@/data/fake/fakeSaleBooks"
@@ -22,6 +23,7 @@ import type {
 } from "@/domain/entities/reports/ReportDataset"
 import type { CartItem } from "@/domain/entities/sales/CartItem"
 import { computeLowStockAlertsFromStock } from "@/domain/services/alerts/computeLowStockAlerts"
+import { getNeedCategoryLabel } from "@/domain/entities/need/NeedCategory"
 
 function lineRevenue(item: CartItem): number {
   return item.book.price * item.quantity * (1 - item.book.discount / 100)
@@ -166,6 +168,18 @@ export function toReportDataset(): ReportDataset {
         member.bookings.history.length,
       lateReturns: member.bookings.lateReturns.length,
       branchesUsed: member.allBranchesUsed.length,
+    })),
+    needs: fakeNeeds.map((need) => ({
+      needId: need.id,
+      name: need.name,
+      category: getNeedCategoryLabel(need.category),
+      branchId: need.branchId,
+      branchName: need.branchName,
+      requestedBy: need.requestedBy,
+      quantity: need.quantity,
+      priority: need.priority,
+      status: need.status,
+      requestedAt: need.createdAt,
     })),
   }
 }

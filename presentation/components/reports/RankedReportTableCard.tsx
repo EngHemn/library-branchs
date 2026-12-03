@@ -1,7 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowDownWideNarrowIcon, ArrowUpNarrowWideIcon, ListIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react"
+import {
+  ArrowDownWideNarrowIcon,
+  ArrowUpNarrowWideIcon,
+  EyeIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+} from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -12,20 +18,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table"
 import type {
   RankedReportColumn,
+  RankedReportColumnKey,
   RankedReportRow,
 } from "@/domain/entities/reports/RankedReportTable"
+import { BranchActionButton } from "@/presentation/components/branch-management/BranchActionButton"
 import { RankedReportCell } from "@/presentation/components/reports/RankedReportCell"
-import { RankedReportDetailDialog } from "@/presentation/components/reports/RankedReportDetailDialog"
+import { ReportRowDetailSheet } from "@/presentation/components/reports/ReportRowDetailSheet"
 import {
   isNumericFormat,
   rankedColumnKey,
@@ -40,6 +41,13 @@ type RankedReportTableCardProps = {
   onToggleDirection: (tableId: string) => void
 }
 
+type RankedTableItem = {
+  rank: number
+  row: RankedReportRow
+}
+
+type RankedColumnKey = "rank" | RankedReportColumnKey | "actions"
+
 type ExtremeProps = {
   label: string
   row: RankedReportRow
@@ -48,7 +56,7 @@ type ExtremeProps = {
   tone: "highest" | "lowest"
 }
 
-function findColumn(columns: RankedReportColumn[], key: RankedReportColumn["key"]): RankedReportColumn {
+function findColumn(columns: RankedReportColumn[], key: RankedReportColumnKey): RankedReportColumn {
   return columns.find((column) => column.key === key) ?? { key, format: "number" }
 }
 
@@ -80,19 +88,72 @@ export function RankedReportTableCard({
   onToggleDirection,
 }: RankedReportTableCardProps) {
   const { t } = useTranslation()
-  const [selectedRow, setSelectedRow] = useState<RankedReportRow | null>(null)
+  const [selected, setSelected] = useState<RankedTableItem | null>(null)
   const { table, direction, extremes } = tableState
-  const hasDetails = table.rows.some((row) => row.detail !== null)
   const labelColumn = findColumn(table.columns, table.labelColumn)
   const rankColumn = findColumn(table.columns, table.rankColumn)
   const rankLabel = t(rankedColumnKey(table.rankColumn))
+  const title = t(rankedTableTitleKey(table.kind))
+  const items: RankedTableItem[] = table.rows.map((row, index) => ({
+    rank: index + 1,
+    row,
+  }))
+
+  const columns: DataTableColumn<RankedTableItem, RankedColumnKey>[] = [
+    {
+      key: "rank",
+      header: "#",
+      sortable: true,
+      sortValue: (item) => item.rank,
+      headerClassName: "w-14",
+      className: "text-muted-foreground tabular-nums",
+      cell: (item) => item.rank,
+    },
+    ...table.columns.map(
+      (column): DataTableColumn<RankedTableItem, RankedColumnKey> => ({
+        key: column.key,
+        header: t(rankedColumnKey(column.key)),
+        sortable: true,
+        sortValue: (item) => item.row.cells[column.key] ?? null,
+        className: isNumericFormat(column.format)
+          ? "tabular-nums"
+          : column.key === table.labelColumn
+            ? "font-medium"
+            : undefined,
+        cell: (item) => (
+          <RankedReportCell value={item.row.cells[column.key]} format={column.format} />
+        ),
+      })
+    ),
+    {
+      key: "actions",
+      header: t("common.actions"),
+      headerClassName: "text-right",
+      className: "text-right",
+      cell: (item) => (
+        <div className="table-action-content">
+          <BranchActionButton
+            icon={EyeIcon}
+            label={t("reports.ranked.openDetails")}
+            onClick={() => setSelected(item)}
+          />
+        </div>
+      ),
+    },
+  ]
+
+  const selectedLabel = selected
+    ? String(selected.row.cells[table.labelColumn] ?? selected.row.id)
+    : ""
 
   return (
     <Card className="rounded-lg">
       <CardHeader>
-        <CardTitle className="text-base">{t(rankedTableTitleKey(table.kind))}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <CardDescription>
           {t(rankedTableDescriptionKey(table.kind))} · {t("reports.ranked.rankedBy")} {rankLabel}
+          {" · "}
+          {t("reports.ranked.recordCount", { count: table.rows.length.toLocaleString() })}
         </CardDescription>
         <CardAction>
           <div className="flex gap-1" role="group" aria-label={t("reports.ranked.sortOrder")}>
@@ -138,88 +199,44 @@ export function RankedReportTableCard({
           </div>
         ) : null}
 
-        {table.rows.length === 0 ? (
-          <div className="rounded-lg border border-dashed px-4 py-8 text-center">
-            <p className="text-sm font-medium">{t("reports.ranked.noRows")}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("reports.ranked.noRowsHint")}
-            </p>
-          </div>
-        ) : (
-          <div className="max-h-[28rem] overflow-auto rounded-lg border">
-            <Table>
-              <TableHeader className="sticky top-0 z-10 bg-background">
-                <TableRow>
-                  <TableHead className="w-12 text-end">#</TableHead>
-                  {table.columns.map((column) => (
-                    <TableHead
-                      key={column.key}
-                      className={isNumericFormat(column.format) ? "text-end" : undefined}
-                      aria-sort={
-                        column.key === table.rankColumn
-                          ? direction === "desc"
-                            ? "descending"
-                            : "ascending"
-                          : undefined
-                      }
-                    >
-                      {t(rankedColumnKey(column.key))}
-                    </TableHead>
-                  ))}
-                  {hasDetails ? (
-                    <TableHead className="text-end">{t("reports.ranked.details.title")}</TableHead>
-                  ) : null}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {table.rows.map((row, rowIndex) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="text-end text-muted-foreground tabular-nums">
-                      {rowIndex + 1}
-                    </TableCell>
-                    {table.columns.map((column) => (
-                      <TableCell
-                        key={column.key}
-                        className={
-                          isNumericFormat(column.format)
-                            ? "text-end tabular-nums"
-                            : column.key === table.labelColumn
-                              ? "font-medium"
-                              : undefined
-                        }
-                      >
-                        <RankedReportCell value={row.cells[column.key]} format={column.format} />
-                      </TableCell>
-                    ))}
-                    {hasDetails ? (
-                      <TableCell className="text-end">
-                        {row.detail ? (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => setSelectedRow(row)}
-                          >
-                            <ListIcon />
-                            {t("reports.ranked.viewDetails")}
-                          </Button>
-                        ) : null}
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
+        <DataTable
+          key={direction}
+          data={items}
+          columns={columns}
+          getRowId={(item) => item.row.id}
+          emptyTitle={t("reports.ranked.noRows")}
+          emptyDescription={t("reports.ranked.noRowsHint")}
+          initialPageSize={5}
+          keepHeaderWhenEmpty
+          tableClassName=""
+        />
       </CardContent>
 
-      <RankedReportDetailDialog
-        open={selectedRow !== null}
+      <ReportRowDetailSheet
+        open={selected !== null}
         onOpenChange={(open) => {
-          if (!open) setSelectedRow(null)
+          if (!open) setSelected(null)
         }}
-        rowLabel={selectedRow ? String(selectedRow.cells[table.labelColumn] ?? "") : ""}
-        detail={selectedRow?.detail ?? null}
+        title={selectedLabel}
+        description={title}
+        fields={
+          selected
+            ? [
+                { key: "rank", label: t("reports.ranked.rank"), value: `#${selected.rank}` },
+                ...table.columns.map((column) => ({
+                  key: column.key,
+                  label: t(rankedColumnKey(column.key)),
+                  value: (
+                    <RankedReportCell
+                      value={selected.row.cells[column.key]}
+                      format={column.format}
+                    />
+                  ),
+                })),
+              ]
+            : []
+        }
+        detail={selected?.row.detail ?? null}
       />
     </Card>
   )
