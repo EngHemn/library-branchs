@@ -2,8 +2,16 @@ import {
   findLibraryBookById,
   getLibraryBooksSnapshot,
 } from "@/data/shared/libraryBooksStore"
-import { fakeBills, type FakeBillRecord } from "@/data/fake/fakeBills"
+import type { FakeBillRecord } from "@/data/fake/fakeBills"
 import { fakeBranches } from "@/data/fake/fakeBranches"
+import {
+  findBillRecordById,
+  getBillRecordsSnapshot,
+  prependBillRecord,
+  removeBillRecord,
+  replaceBillRecord,
+} from "@/data/shared/billsStore"
+import { findCompanyById, getCompaniesSnapshot } from "@/data/shared/companiesStore"
 import { toBillDetail } from "@/data/mappers/billDetailMapper"
 import type { Bill } from "@/domain/entities/bill/Bill"
 import type { BillDetail } from "@/domain/entities/bill/BillDetail"
@@ -14,7 +22,7 @@ import type {
   UpdateBillInput,
 } from "@/domain/repositories/BillManagementRepository"
 import type { Result } from "@/domain/result/Result"
-import { toBillDateTime } from "@/presentation/components/bills/billDisplay"
+import { toStoredDateTime } from "@/data/mappers/dateTimeMapper"
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -29,6 +37,7 @@ function toBillListItem(record: FakeBillRecord): Bill {
     id: record.id,
     branchId: record.branchId,
     branchName: record.branchName,
+    companyId: record.companyId,
     companyName: record.companyName,
     billDate: record.billDate,
     phoneNumber: record.phoneNumber,
@@ -70,30 +79,20 @@ function getProductCount(items: BillLineItem[]): number {
 }
 
 export class BillManagementFakeDataSource {
-  private bills: FakeBillRecord[] = fakeBills.map((bill) => ({
-    ...bill,
-    items: bill.items.map((item) => ({ ...item })),
-  }))
-
   async getBills(): Promise<Result<Bill[]>> {
     await delay(300)
     return {
       success: true,
-      data: this.bills.map((bill) => toBillListItem(bill)),
+      data: getBillRecordsSnapshot().map((bill) => toBillListItem(bill)),
     }
   }
 
   async getBillById(billId: string): Promise<Result<BillDetail | null>> {
     await delay(250)
-    const bill = this.bills.find((item) => item.id === billId)
+    const bill = findBillRecordById(billId)
     return {
       success: true,
-      data: bill
-        ? toBillDetail({
-            ...bill,
-            items: bill.items.map((item) => ({ ...item })),
-          })
-        : null,
+      data: bill ? toBillDetail(bill) : null,
     }
   }
 
@@ -108,6 +107,13 @@ export class BillManagementFakeDataSource {
             id: branch.id,
             name: branch.branchName,
           })),
+        companies: getCompaniesSnapshot()
+          .map((company) => ({
+            id: company.id,
+            name: company.name,
+            phoneNumber: company.phoneNumber,
+          }))
+          .sort((left, right) => left.name.localeCompare(right.name)),
         books: getLibraryBooksSnapshot().map((book) => ({
           id: book.id,
           title: book.title,
@@ -127,6 +133,11 @@ export class BillManagementFakeDataSource {
       return { success: false, error: "Selected branch was not found." }
     }
 
+    const company = findCompanyById(input.companyId)
+    if (!company) {
+      return { success: false, error: "Selected company was not found." }
+    }
+
     const items = normalizeBillItems(input.items)
     const missingBook = items.find((item) => !findLibraryBookById(item.bookId))
     if (missingBook) {
@@ -137,8 +148,9 @@ export class BillManagementFakeDataSource {
       id: `BL-${String(nextBillId++)}`,
       branchId: branch.id,
       branchName: branch.branchName,
-      companyName: input.companyName.trim(),
-      billDate: toBillDateTime(input.billDate),
+      companyId: company.id,
+      companyName: company.name,
+      billDate: toStoredDateTime(input.billDate),
       phoneNumber: input.phoneNumber.trim(),
       price: input.price,
       productCount: getProductCount(items),
@@ -147,15 +159,15 @@ export class BillManagementFakeDataSource {
       items,
     }
 
-    this.bills.unshift(newBill)
+    prependBillRecord(newBill)
     return { success: true, data: toBillListItem(newBill) }
   }
 
   async updateBill(input: UpdateBillInput): Promise<Result<Bill>> {
     await delay(400)
 
-    const billIndex = this.bills.findIndex((item) => item.id === input.id)
-    if (billIndex === -1) {
+    const currentBill = findBillRecordById(input.id)
+    if (!currentBill) {
       return { success: false, error: "Bill not found." }
     }
 
@@ -164,19 +176,24 @@ export class BillManagementFakeDataSource {
       return { success: false, error: "Selected branch was not found." }
     }
 
+    const company = findCompanyById(input.companyId)
+    if (!company) {
+      return { success: false, error: "Selected company was not found." }
+    }
+
     const items = normalizeBillItems(input.items)
     const missingBook = items.find((item) => !findLibraryBookById(item.bookId))
     if (missingBook) {
       return { success: false, error: "One or more selected books could not be found." }
     }
 
-    const currentBill = this.bills[billIndex]
     const updatedBill: FakeBillRecord = {
       ...currentBill,
       branchId: branch.id,
       branchName: branch.branchName,
-      companyName: input.companyName.trim(),
-      billDate: toBillDateTime(input.billDate, currentBill.billDate),
+      companyId: company.id,
+      companyName: company.name,
+      billDate: toStoredDateTime(input.billDate, currentBill.billDate),
       phoneNumber: input.phoneNumber.trim(),
       price: input.price,
       productCount: getProductCount(items),
@@ -184,18 +201,17 @@ export class BillManagementFakeDataSource {
       items,
     }
 
-    this.bills[billIndex] = updatedBill
+    replaceBillRecord(updatedBill)
     return { success: true, data: toBillListItem(updatedBill) }
   }
 
   async deleteBill(billId: string): Promise<Result<null>> {
     await delay(250)
-    const exists = this.bills.some((bill) => bill.id === billId)
-    if (!exists) {
+    if (!findBillRecordById(billId)) {
       return { success: false, error: "Bill could not be found." }
     }
 
-    this.bills = this.bills.filter((bill) => bill.id !== billId)
+    removeBillRecord(billId)
     return { success: true, data: null }
   }
 }

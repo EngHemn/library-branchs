@@ -52,7 +52,7 @@ export function NeedActivityLogTab({ activityLog }: NeedActivityLogTabProps) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-medium">
-                    {t(`needs.activityLogTab.actions.${entry.action}` as any)}
+                    {t(`needs.activityLogTab.actions.${entry.action}`)}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {formatNeedDateTime(entry.createdAt)}

@@ -1,5 +1,7 @@
 import type { GroupListItem, GroupSummary } from "@/domain/entities/group/Group"
-import type { GroupStatusFilter } from "@/presentation/components/groups/GroupsFilters"
+import type { GroupStatus } from "@/domain/entities/group/Group"
+
+export type GroupStatusFilter = "all" | GroupStatus
 
 export type AsyncStatus = "idle" | "loading" | "success" | "error"
 

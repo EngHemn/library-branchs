@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import type {
   Booking,
   BookingStats,
@@ -15,7 +14,8 @@ import {
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 import type {
   BookingBranchFilter,
   BookingBranchFilterOption,
@@ -25,6 +25,8 @@ import type {
   BookingsPageStatus,
   BookingsViewModelState,
 } from "./BookingsViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 export type { BookingStatusFilter } from "./BookingsViewModelState"
 export type { BookingTypeFilter } from "./BookingsViewModelState"
 export type { BookingBranchFilter } from "./BookingsViewModelState"
@@ -64,11 +66,6 @@ const emptyStats: BookingStats = {
   inside: 0,
   outside: 0,
 }
-
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
 
 function matchesBookingSearch(booking: Booking, searchQuery: string): boolean {
   const normalizedQuery = searchQuery.trim().toLowerCase()
@@ -139,13 +136,20 @@ function filterBookings(
   )
 }
 
-function getBranchFilterOptions(user: User): BookingBranchFilterOption[] {
+function getBranchFilterOptions(
+  user: User,
+  branchDirectory: Branch[]
+): BookingBranchFilterOption[] {
   if (isBranchScopedDashboardUser(user)) {
     return []
   }
 
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   const otherBranches = branchScope.branches
     .filter((branch) => branch.id !== userBranchId)
@@ -159,6 +163,7 @@ export function useBookingsViewModel(
   authUseCase: AuthUseCase,
   bookingManagementUseCase: BookingManagementUseCase
 ): BookingsViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<BookingFilterState>(defaultFilters)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -231,7 +236,9 @@ export function useBookingsViewModel(
   const isBranchScoped = user ? isBranchScopedDashboardUser(user) : false
   const showBranchFilter = !isBranchScoped
   const showBranchColumn = !isBranchScoped && filters.branchFilter !== "current"
-  const branchFilterOptions = user ? getBranchFilterOptions(user) : []
+  const branchFilterOptions = user
+    ? getBranchFilterOptions(user, branchDirectory)
+    : []
 
   const bookings = bookingsQuery.data?.bookings ?? []
   const stats = bookingsQuery.data?.stats ?? emptyStats

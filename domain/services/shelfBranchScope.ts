@@ -1,24 +1,31 @@
-import { fakeBranches } from "@/data/fake/fakeBranches"
+import type { Branch } from "@/domain/entities/branch/Branch"
 import type { Shelf, ShelfSummary } from "@/domain/entities/shelf/Shelf"
 import type { User } from "@/domain/entities/User"
 import type { ShelfBranchOption } from "@/domain/repositories/ShelfManagementRepository"
 import {
+  type DashboardBranchScope,
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
-
-export function getShelfDashboardBranchScope(user: User) {
-  return getDashboardBranchScope(user, allDashboardBranches)
+export function getShelfDashboardBranchScope(
+  user: User,
+  branchDirectory: Branch[]
+): DashboardBranchScope {
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 }
 
-export function getShelfBranchFormOptions(user: User): ShelfBranchOption[] {
-  const branchScope = getShelfDashboardBranchScope(user)
+export function getShelfBranchFormOptions(
+  user: User,
+  branchDirectory: Branch[]
+): ShelfBranchOption[] {
+  const branchScope = getShelfDashboardBranchScope(user, branchDirectory)
 
   return branchScope.branches.map((branch) => ({
     id: branch.id,
@@ -30,15 +37,23 @@ export function getDefaultShelfBranchId(user: User): string {
   return resolveUserBranchId(user)
 }
 
-export function getScopedShelfBranchIds(user: User): string[] {
-  return getDashboardBranchScope(user, allDashboardBranches).branchIds
+export function getScopedShelfBranchIds(
+  user: User,
+  branchDirectory: Branch[]
+): string[] {
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  ).branchIds
 }
 
 export function filterShelvesByBranchScope(
   shelves: Shelf[],
-  user: User
+  user: User,
+  branchDirectory: Branch[]
 ): Shelf[] {
-  const scopedBranchIds = getScopedShelfBranchIds(user)
+  const scopedBranchIds = getScopedShelfBranchIds(user, branchDirectory)
 
   if (isBranchScopedDashboardUser(user)) {
     const userBranchId = resolveUserBranchId(user)

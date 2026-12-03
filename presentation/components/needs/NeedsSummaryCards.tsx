@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import type { NeedSummary } from "@/domain/entities/need/Need"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import type { TranslationKey } from "@/presentation/i18n/messages"
 
 type NeedsSummaryCardsProps = {
   summary: NeedSummary | null
@@ -21,8 +22,8 @@ type NeedsSummaryCardsProps = {
 
 type SummaryCardConfig = {
   key: keyof NeedSummary
-  translationKey: string
-  translationHintKey: string
+  translationKey: TranslationKey
+  translationHintKey: TranslationKey
   icon: ElementType
   iconClassName: string
   accentClassName: string
@@ -122,13 +123,13 @@ export function NeedsSummaryCards({
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-muted-foreground">
-                {t(card.translationKey as any)}
+                {t(card.translationKey)}
               </p>
               <p className="text-2xl font-bold tabular-nums tracking-tight">
                 {value.toLocaleString()}
               </p>
               <p className="truncate text-xs text-muted-foreground">
-                {t(card.translationHintKey as any)}
+                {t(card.translationHintKey)}
               </p>
             </div>
           </Card>

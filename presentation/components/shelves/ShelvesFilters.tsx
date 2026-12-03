@@ -16,8 +16,7 @@ import {
 } from "@/domain/entities/shelf/ShelfType"
 import type { ShelfType } from "@/domain/entities/shelf/ShelfType"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
-
-export type ShelfBranchFilter = "all" | string
+import type { ShelfBranchFilter } from "@/presentation/viewmodels/shelves/ShelvesViewModelState"
 
 type ShelvesFiltersProps = {
   searchQuery: string

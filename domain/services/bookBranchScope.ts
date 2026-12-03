@@ -1,15 +1,11 @@
-import { fakeBranches } from "@/data/fake/fakeBranches"
+import type { Branch } from "@/domain/entities/branch/Branch"
 import type { User } from "@/domain/entities/User"
 import {
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
-
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 
 export type BookBranchOption = {
   id: string
@@ -22,8 +18,15 @@ export function isBranchScopedBooksUser(
   return isBranchScopedDashboardUser(user)
 }
 
-export function getBookBranchFormOptions(user: User): BookBranchOption[] {
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+export function getBookBranchFormOptions(
+  user: User,
+  branchDirectory: Branch[]
+): BookBranchOption[] {
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   return branchScope.branches.map((branch) => ({
     id: branch.id,

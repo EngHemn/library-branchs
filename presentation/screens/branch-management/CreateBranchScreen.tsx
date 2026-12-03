@@ -23,8 +23,10 @@ import { useDashboardBreadcrumbs } from "@/presentation/hooks/useDashboardBreadc
 import { useFormSubmitSuccess } from "@/presentation/hooks/useFormSubmitSuccess"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import { useCreateBranchViewModel } from "@/presentation/viewmodels/branch-management/useCreateBranchViewModel"
+import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 
 type CreateBranchScreenProps = {
+  authUseCase: AuthUseCase
   branchManagementUseCase: BranchManagementUseCase
 }
 
@@ -54,11 +56,12 @@ function LoadingState() {
 }
 
 export function CreateBranchScreen({
+  authUseCase,
   branchManagementUseCase,
 }: CreateBranchScreenProps) {
   const router = useRouter()
   const { t } = useTranslation()
-  const viewModel = useCreateBranchViewModel(branchManagementUseCase)
+  const viewModel = useCreateBranchViewModel(authUseCase, branchManagementUseCase)
   const { state } = viewModel
   const [showPassword, setShowPassword] = useState(false)
 

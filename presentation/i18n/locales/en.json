@@ -272,6 +272,7 @@
     "memberRequired": "Member is required",
     "publicationDateRequired": "Publication date is required",
     "companyNameRequired": "Company name is required",
+    "companyRequired": "Company is required",
     "billDateRequired": "Bill date is required",
     "phoneRequired": "Phone is required",
     "phoneNumberRequired": "Phone number is required",

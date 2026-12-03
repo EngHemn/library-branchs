@@ -13,10 +13,10 @@ import type { StockRow } from "@/domain/entities/stock/Stock"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { GetBooksUseCase } from "@/domain/usecases/books/GetBooksUseCase"
 import type { StockUseCase } from "@/domain/usecases/stock/StockUseCase"
-import { resolveUserBranchId } from "@/lib/dashboardBranchScope"
-import { isSingleBranchManagedUser } from "@/lib/salesStockBranchScope"
+import { resolveUserBranchId } from "@/domain/services/dashboardBranchScope"
+import { isSingleBranchManagedUser } from "@/domain/services/salesStockBranchScope"
 import type { CreateStockStatus, CreateStockViewModelState } from "./CreateStockViewModelState"
-import type { StockBookOption } from "@/presentation/components/stock/StockBookSearchCombobox"
+import type { StockBookOption } from "@/presentation/viewmodels/stock/CreateStockViewModelState"
 
 type CreateStockViewModel = {
   state: CreateStockViewModelState

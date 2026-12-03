@@ -27,7 +27,7 @@ import type {
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type AuthorFormFieldsProps = {
-  form: UseFormReturn<AuthorFormInput, unknown, AuthorFormValues>
+  form: UseFormReturn<AuthorFormInput, undefined, AuthorFormValues>
   disabled: boolean
   onSubmit: (values: AuthorFormValues) => void
   children: React.ReactNode

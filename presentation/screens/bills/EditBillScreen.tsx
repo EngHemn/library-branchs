@@ -15,6 +15,7 @@ import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { GetBillsUseCase } from "@/domain/usecases/bills/GetBillsUseCase"
+import { getCreateCompanyHref } from "@/lib/companyLink"
 import { BillFormFields } from "@/presentation/components/bills/BillFormFields"
 import { buildCreateHrefWithReturn } from "@/presentation/components/shared/DashboardEntityLink"
 import { useDashboardBreadcrumbs } from "@/presentation/hooks/useDashboardBreadcrumbs"
@@ -58,7 +59,12 @@ export function EditBillScreen({
   const returnTo = searchParams.get("returnTo") ?? `/dashboard/bills/${billId}`
   const currentPath = `/dashboard/bills/${billId}/edit?returnTo=${encodeURIComponent(returnTo)}`
   const createBookHref = buildCreateHrefWithReturn(CREATE_BOOK_PATH, currentPath)
-  const viewModel = useEditBillViewModel(billId, authUseCase, getBillsUseCase)
+  const viewModel = useEditBillViewModel(
+    billId,
+    authUseCase,
+    getBillsUseCase,
+    searchParams.get("companyId")
+  )
   const { t } = useTranslation()
   const { state, form } = viewModel
 
@@ -142,8 +148,11 @@ export function EditBillScreen({
               <BillFormFields
                 form={form}
                 branchOptions={state.branchOptions}
+                companyOptions={state.companyOptions}
                 bookOptions={state.bookOptions}
                 createBookHref={createBookHref}
+                onCompanySelect={viewModel.selectCompany}
+                onCreateCompany={(name) => router.push(getCreateCompanyHref(name, currentPath))}
                 showBranchField={state.showBranchField}
                 disabled={state.isSaving || state.isSaved}
                 onSubmit={viewModel.save}

@@ -33,14 +33,13 @@ import { ImageUpload } from "@/components/ui/image-upload"
 import type { Book } from "@/domain/entities/book/Book"
 import type { ShelfLocationOptions } from "@/domain/entities/shelf/ShelfLocationOptions"
 import type { BookFormValues } from "@/domain/schemas/bookFormSchema"
-import type { BookBranchOption } from "@/lib/bookBranchScope"
-import {
-  BookingSearchCombobox,
-  type BookingComboboxOption,
-} from "@/presentation/components/bookings/BookingSearchCombobox"
+import type { BookBranchOption } from "@/domain/services/bookBranchScope"
+import { BookingSearchCombobox } from "@/presentation/components/bookings/BookingSearchCombobox"
+import type { BookingComboboxOption } from "@/presentation/viewmodels/bookings/EditBookingViewModelState"
 import { BookFormLocationField } from "@/presentation/components/books/BookFormLocationField"
 import { BookTitleSearchCombobox } from "@/presentation/components/books/BookTitleSearchCombobox"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import type { LocationValuesController } from "@/presentation/components/shelves/ShelfLocationStepFlow"
 
 const CREATE_AUTHOR_HREF = "/dashboard/authors/create"
 const CREATE_TRANSLATOR_HREF = "/dashboard/translators/create"
@@ -197,6 +196,15 @@ export function BookFormFields({
   children,
 }: BookFormFieldsProps) {
   const { t } = useTranslation()
+  const locationForm: LocationValuesController = {
+    values: form.watch("locationValues"),
+    getValues: () => form.getValues("locationValues"),
+    setStepValue: (stepId, value) =>
+      form.setValue(`locationValues.${stepId}`, value, {
+        shouldValidate: true,
+      }),
+    setValues: (values) => form.setValue("locationValues", values),
+  }
   const authorOptions = toComboboxOptions(authors)
   const translatorOptions = toComboboxOptions(translators)
   const categoryOptions = toComboboxOptions(categories)
@@ -501,7 +509,7 @@ export function BookFormFields({
         </div>
 
         <BookFormLocationField
-          form={form}
+          locationForm={locationForm}
           locationOptions={locationOptions}
           disabled={disabled}
           locationManageError={locationManageError}

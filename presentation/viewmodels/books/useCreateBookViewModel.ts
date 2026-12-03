@@ -17,9 +17,10 @@ import {
   getDefaultBookBranchId,
   isBranchScopedBooksUser,
   type BookBranchOption,
-} from "@/lib/bookBranchScope"
+} from "@/domain/services/bookBranchScope"
 import type { CreateBookStatus, CreateBookViewModelState } from "./CreateBookViewModelState"
 import { useBookFormLocation } from "./useBookFormLocation"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type CreateBookViewModel = {
   state: CreateBookViewModelState
@@ -61,6 +62,7 @@ export function useCreateBookViewModel(
   getBooksUseCase: GetBooksUseCase,
   shelfManagementUseCase: ShelfManagementUseCase
 ): CreateBookViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [languages, setLanguages] = useState<string[]>(DEFAULT_LANGUAGES)
   const [error, setError] = useState<string | null>(null)
@@ -147,9 +149,7 @@ export function useCreateBookViewModel(
     setError(null)
     try {
       await createBookMutation.mutateAsync(values)
-    } catch {
-      // error handled in onError callback
-    }
+    } catch {}
   }
 
   function addLanguage(name: string): void {
@@ -182,7 +182,7 @@ export function useCreateBookViewModel(
   const showBranchField = user ? !isBranchScopedBooksUser(user) : false
   const defaultBranchId = user ? getDefaultBookBranchId(user) : ""
   const branchOptions: BookBranchOption[] = user
-    ? getBookBranchFormOptions(user)
+    ? getBookBranchFormOptions(user, branchDirectory)
     : []
 
   useEffect(() => {

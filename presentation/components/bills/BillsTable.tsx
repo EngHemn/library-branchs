@@ -16,13 +16,15 @@ import {
   type DataTableColumn,
 } from "@/components/ui/data-table"
 import type { Bill } from "@/domain/entities/bill/Bill"
+import { getCompanyViewHref } from "@/lib/companyLink"
 import { BillActionButton } from "@/presentation/components/bills/BillActionButton"
 import {
   billDateSortValue,
   formatBillDate,
   formatBillPrice,
   formatBillTime,
-} from "@/presentation/components/bills/billDisplay"
+} from "@/presentation/helpers/billDisplay"
+import { DashboardEntityLink } from "@/presentation/components/shared/DashboardEntityLink"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
@@ -71,7 +73,14 @@ export function BillsTable({
         header: t("bills.table.company"),
         sortable: true,
         sortValue: (bill) => bill.companyName,
-        cell: (bill) => <span className="font-semibold">{bill.companyName}</span>,
+        cell: (bill) => (
+          <DashboardEntityLink
+            href={getCompanyViewHref(bill.companyId)}
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {bill.companyName}
+          </DashboardEntityLink>
+        ),
       },
       {
         key: "branchName",

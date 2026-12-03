@@ -54,14 +54,12 @@ export function BranchStatsCards({
             key={card.label}
             className="flex items-center flex-row shadow-sm  gap-4 p-4 rounded-lg w-full "
           >
-            {/* Left Icon Chip */}
             <div
               className={`h-10 w-10 flex items-center justify-center rounded-full ${card.className}`}
             >
               <Icon className="size-4" />
             </div>
 
-            {/* Right Text */}
             <div className="flex flex-col">
               <span className="text-sm text-muted-foreground">
                 {card.label}

@@ -30,13 +30,12 @@ import type { Author } from "@/domain/entities/author/Author"
 import type { Book, BookStatus } from "@/domain/entities/book/Book"
 import type { BranchPermissions } from "@/domain/entities/permission/BranchPermissions"
 import type { Translator } from "@/domain/entities/translator/Translator"
-import { getAuthorViewHref } from "@/lib/authorLink"
-import { getTranslatorViewHref } from "@/lib/translatorLink"
 import { CategoryDetailDialog } from "@/presentation/components/books/CategoryDetailDialog"
 import { BranchActionButton } from "@/presentation/components/branch-management/BranchActionButton"
 import type { TranslationKey } from "@/presentation/i18n/messages"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import { useEntityLinksViewModel } from "@/presentation/viewmodels/lookup/useEntityLinksViewModel"
 
 type BooksTabProps = {
   books: Book[]
@@ -135,18 +134,23 @@ function FilterCombobox({
   )
 }
 
-function resolveAuthorHref(name: string, branchAuthors: Author[]): string | null {
+function resolveAuthorHref(
+  name: string,
+  branchAuthors: Author[],
+  getAuthorHref: (name: string) => string | null
+): string | null {
   const branchMatch = branchAuthors.find((author) => author.name === name)
   if (branchMatch) {
     return `/dashboard/authors/${branchMatch.id}`
   }
 
-  return getAuthorViewHref(name)
+  return getAuthorHref(name)
 }
 
 function resolveTranslatorHref(
   name: string,
-  branchTranslators: Translator[]
+  branchTranslators: Translator[],
+  getTranslatorHref: (name: string) => string | null
 ): string | null {
   const branchMatch = branchTranslators.find(
     (translator) => translator.name === name
@@ -155,7 +159,7 @@ function resolveTranslatorHref(
     return `/dashboard/translators/${branchMatch.id}`
   }
 
-  return getTranslatorViewHref(name)
+  return getTranslatorHref(name)
 }
 
 function PersonNameButton({
@@ -194,6 +198,7 @@ export function BooksTab({
   onDelete,
   onToggleStatus,
 }: BooksTabProps) {
+  const { getAuthorHref, getTranslatorHref } = useEntityLinksViewModel()
   const router = useRouter()
   const { t } = useTranslation()
   const { locale } = useLocale()
@@ -281,7 +286,7 @@ export function BooksTab({
       cell: (b) => (
         <PersonNameButton
           name={b.author}
-          href={resolveAuthorHref(b.author, branchAuthors)}
+          href={resolveAuthorHref(b.author, branchAuthors, getAuthorHref)}
           onNavigate={navigateTo}
         />
       ),
@@ -293,7 +298,7 @@ export function BooksTab({
         b.translator ? (
           <PersonNameButton
             name={b.translator}
-            href={resolveTranslatorHref(b.translator, branchTranslators)}
+            href={resolveTranslatorHref(b.translator, branchTranslators, getTranslatorHref)}
             onNavigate={navigateTo}
           />
         ) : (

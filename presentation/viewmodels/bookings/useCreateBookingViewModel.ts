@@ -10,7 +10,7 @@ import {
 } from "@/domain/schemas/bookingFormSchema"
 import type { BookingManagementUseCase } from "@/domain/usecases/bookings/BookingManagementUseCase"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
-import { resolveUserBranchId } from "@/lib/dashboardBranchScope"
+import { resolveUserBranchId } from "@/domain/services/dashboardBranchScope"
 import type { CreateBookingViewModelState } from "./CreateBookingViewModelState"
 
 type CreateBookingViewModel = {

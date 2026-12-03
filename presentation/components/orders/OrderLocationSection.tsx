@@ -18,7 +18,7 @@ import {
   getOrderMapHref,
   hasValidMapCoordinates,
   normalizeCoordinate,
-} from "@/presentation/components/orders/orderDisplay"
+} from "@/presentation/helpers/orderDisplay"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type OrderLocationSectionProps = {

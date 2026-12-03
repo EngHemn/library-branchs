@@ -27,7 +27,7 @@ import type {
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type TranslatorFormFieldsProps = {
-  form: UseFormReturn<TranslatorFormInput, unknown, TranslatorFormValues>
+  form: UseFormReturn<TranslatorFormInput, undefined, TranslatorFormValues>
   disabled: boolean
   onSubmit: (values: TranslatorFormValues) => void
   children: React.ReactNode

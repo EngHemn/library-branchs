@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import type { Book } from "@/domain/entities/book/Book"
 import type { User } from "@/domain/entities/User"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
@@ -15,8 +14,9 @@ import {
 import {
   getDashboardBranchScope,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
-import { isBranchScopedBooksUser } from "@/lib/bookBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
+import { isBranchScopedBooksUser } from "@/domain/services/bookBranchScope"
 import { useShelfLocationOptionsMutations } from "@/presentation/viewmodels/shelves/useShelfLocationOptionsMutations"
 import type {
   BookAuthorFilter,
@@ -29,6 +29,8 @@ import type {
   BooksPageStatus,
   BooksViewModelState,
 } from "./BooksViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type BooksViewModel = {
   state: BooksViewModelState
@@ -64,11 +66,6 @@ const defaultFilters: BookFilterState = {
   locationValues: {},
 }
 
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
-
 function resolveBranchFilterId(
   branchFilter: BookBranchFilter,
   userBranchId: string
@@ -76,13 +73,20 @@ function resolveBranchFilterId(
   return branchFilter === "current" ? userBranchId : branchFilter
 }
 
-function getBranchFilterOptions(user: User): BookBranchFilterOption[] {
+function getBranchFilterOptions(
+  user: User,
+  branchDirectory: Branch[]
+): BookBranchFilterOption[] {
   if (isBranchScopedBooksUser(user)) {
     return []
   }
 
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   const otherBranches = branchScope.branches
     .filter((branch) => branch.id !== userBranchId)
@@ -137,6 +141,7 @@ export function useBooksViewModel(
   getBooksUseCase: GetBooksUseCase,
   shelfManagementUseCase: ShelfManagementUseCase
 ): BooksViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<BookFilterState>(defaultFilters)
   const [dialog, setDialog] = useState<BooksManagementDialog>(null)
@@ -200,17 +205,13 @@ export function useBooksViewModel(
   async function logout(): Promise<void> {
     try {
       await logoutMutation.mutateAsync()
-    } catch {
-      // error handled in onError callback
-    }
+    } catch {}
   }
 
   async function deleteBook(bookId: string): Promise<void> {
     try {
       await deleteBookMutation.mutateAsync(bookId)
-    } catch {
-      // error handled in onError callback
-    }
+    } catch {}
   }
 
   function setSearchQuery(searchQuery: string): void {
@@ -302,7 +303,9 @@ export function useBooksViewModel(
   const categories = getUniqueValues(books, (book) => book.category)
   const authors = getUniqueValues(books, (book) => book.author)
   const translators = getUniqueValues(books, (book) => book.translator)
-  const branchFilterOptions = user ? getBranchFilterOptions(user) : []
+  const branchFilterOptions = user
+    ? getBranchFilterOptions(user, branchDirectory)
+    : []
   const locationOptions = locationOptionsQuery.data ?? null
 
   const filteredBooks = books.filter(

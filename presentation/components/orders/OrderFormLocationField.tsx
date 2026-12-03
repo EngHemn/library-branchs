@@ -18,7 +18,7 @@ import type { OrderBranchOption } from "@/domain/repositories/OrderManagementRep
 import type { OrderFormValues } from "@/domain/schemas/orderFormSchema"
 import { OrderLocationMap } from "@/presentation/components/orders/OrderLocationMap"
 import { OrderLocationPickerDialog } from "@/presentation/components/orders/OrderLocationPickerDialog"
-import { normalizeCoordinate } from "@/presentation/components/orders/orderDisplay"
+import { normalizeCoordinate } from "@/presentation/helpers/orderDisplay"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type OrderFormLocationFieldProps = {

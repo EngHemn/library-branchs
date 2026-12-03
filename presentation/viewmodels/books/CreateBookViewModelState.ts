@@ -2,7 +2,7 @@
 
 import type { Book } from "@/domain/entities/book/Book"
 import type { ShelfLocationOptions } from "@/domain/entities/shelf/ShelfLocationOptions"
-import type { BookBranchOption } from "@/lib/bookBranchScope"
+import type { BookBranchOption } from "@/domain/services/bookBranchScope"
 
 export type CreateBookStatus = "idle" | "loading" | "ready" | "saving" | "saved"
 

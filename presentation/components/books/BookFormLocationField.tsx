@@ -1,19 +1,17 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import type { UseFormReturn } from "react-hook-form"
 
 import { Label } from "@/components/ui/label"
 import type { ShelfLocationOptions } from "@/domain/entities/shelf/ShelfLocationOptions"
-import type { BookFormValues } from "@/domain/schemas/bookFormSchema"
 import {
   ShelfLocationStepFlow,
-  type LocationFormValues,
+  type LocationValuesController,
 } from "@/presentation/components/shelves/ShelfLocationStepFlow"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type BookFormLocationFieldProps = {
-  form: UseFormReturn<BookFormValues>
+  locationForm: LocationValuesController
   locationOptions: ShelfLocationOptions | null
   disabled?: boolean
   locationManageError: string | null
@@ -31,7 +29,7 @@ type BookFormLocationFieldProps = {
 }
 
 export function BookFormLocationField({
-  form,
+  locationForm,
   locationOptions,
   disabled = false,
   locationManageError,
@@ -79,7 +77,7 @@ export function BookFormLocationField({
       <Label>{t("books.location.label")}</Label>
 
       <ShelfLocationStepFlow
-        form={form as unknown as UseFormReturn<LocationFormValues>}
+        locationForm={locationForm}
         locationOptions={locationOptions}
         locationStepIndex={locationStepIndex}
         disabled={disabled}

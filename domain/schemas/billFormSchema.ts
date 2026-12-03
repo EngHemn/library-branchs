@@ -12,7 +12,7 @@ export const billLineItemFormSchema = z.object({
 
 export const billFormSchema = z.object({
   branchId: z.string().min(1, validationKeys.branchRequired),
-  companyName: z.string().min(1, validationKeys.companyNameRequired),
+  companyId: z.string().min(1, validationKeys.companyRequired),
   billDate: z.string().min(1, validationKeys.billDateRequired),
   phoneNumber: z.string().min(1, validationKeys.phoneNumberRequired),
   price: z.number().positive(validationKeys.pricePositive),

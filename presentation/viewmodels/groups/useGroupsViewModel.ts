@@ -20,11 +20,12 @@ import {
 
   filterGroupsByBranchScope,
 
-} from "@/lib/groupBranchScope"
+} from "@/domain/services/groupBranchScope"
 
-import type { GroupStatusFilter } from "@/presentation/components/groups/GroupsFilters"
+import type { GroupStatusFilter } from "@/presentation/viewmodels/groups/GroupsViewModelState"
 
 import type { AsyncStatus, GroupsViewModelState } from "./GroupsViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 
 
@@ -105,6 +106,7 @@ export function useGroupsViewModel(
   groupManagementUseCase: GroupManagementUseCase
 
 ): GroupsViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
 
   const queryClient = useQueryClient()
 
@@ -195,8 +197,9 @@ export function useGroupsViewModel(
   const allGroups = groupsQuery.data ?? []
 
   const scopedGroups =
-
-    user !== null ? filterGroupsByBranchScope(allGroups, user) : []
+    user !== null
+      ? filterGroupsByBranchScope(allGroups, user, branchDirectory)
+      : []
 
   const summary =
 

@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query"
 import type { BookDetail } from "@/domain/entities/book/BookDetail"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { GetBooksUseCase } from "@/domain/usecases/books/GetBooksUseCase"
-import { isBranchScopedBooksUser } from "@/lib/bookBranchScope"
+import { isBranchScopedBooksUser } from "@/domain/services/bookBranchScope"
 import type { BookDetailStatus, BookDetailViewModelState } from "./BookDetailViewModelState"
 
 type BookDetailViewModel = {

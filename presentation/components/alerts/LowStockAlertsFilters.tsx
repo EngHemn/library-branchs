@@ -13,9 +13,7 @@ import {
 } from "@/components/ui/select"
 
 import { useTranslation } from "@/presentation/i18n/useTranslation"
-
-export type LowStockAlertStatusFilter = "all" | "active" | "resolved"
-export type LowStockAlertBranchFilter = "all" | string
+import type { LowStockAlertStatusFilter, LowStockAlertBranchFilter } from "@/presentation/viewmodels/alerts/useLowStockAlertsViewModel"
 
 type LowStockAlertsFiltersProps = {
   searchQuery: string

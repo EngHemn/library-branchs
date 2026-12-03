@@ -11,15 +11,16 @@ import {
 } from "@/domain/schemas/needFormSchema"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { NeedManagementUseCase } from "@/domain/usecases/needs/NeedManagementUseCase"
-import { isBranchScopedDashboardUser } from "@/lib/dashboardBranchScope"
+import { isBranchScopedDashboardUser } from "@/domain/services/dashboardBranchScope"
 import {
   getDefaultNeedBranchId,
   getNeedBranchFormOptions,
-} from "@/lib/needBranchScope"
+} from "@/domain/services/needBranchScope"
 import type {
   CreateNeedStatus,
   CreateNeedViewModelState,
 } from "./CreateNeedViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type CreateNeedViewModel = {
   state: CreateNeedViewModelState
@@ -32,6 +33,7 @@ export function useCreateNeedViewModel(
   authUseCase: AuthUseCase,
   needManagementUseCase: NeedManagementUseCase
 ): CreateNeedViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const [error, setError] = useState<string | null>(null)
   const queryClient = useQueryClient()
 
@@ -77,7 +79,9 @@ export function useCreateNeedViewModel(
   })
 
   const user = userQuery.data ?? null
-  const branchOptions = user ? getNeedBranchFormOptions(user) : []
+  const branchOptions = user
+    ? getNeedBranchFormOptions(user, branchDirectory)
+    : []
   const requestedByOptions = optionsQuery.data?.requesters ?? []
 
   useEffect(() => {

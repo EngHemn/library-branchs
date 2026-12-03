@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import type { UseFormReturn } from "react-hook-form"
 import { ArrowLeftIcon, Loader2Icon, MapPinIcon, PlusIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -27,12 +26,15 @@ import { ShelfLocationContentPanel } from "@/presentation/components/shelves/She
 import { ShelfLocationStepsPanel } from "@/presentation/components/shelves/ShelfLocationStepsPanel"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
-export type LocationFormValues = {
-  locationValues: Record<string, string>
+export type LocationValuesController = {
+  values: Record<string, string>
+  getValues: () => Record<string, string>
+  setStepValue: (stepId: string, value: string) => void
+  setValues: (values: Record<string, string>) => void
 }
 
 type ShelfLocationStepFlowProps = {
-  form: UseFormReturn<LocationFormValues>
+  locationForm: LocationValuesController
   locationOptions: ShelfLocationOptions
   locationStepIndex: number
   disabled?: boolean
@@ -179,7 +181,7 @@ function OptionCard({
 }
 
 export function ShelfLocationStepFlow({
-  form,
+  locationForm,
   locationOptions,
   locationStepIndex,
   disabled = false,
@@ -199,7 +201,7 @@ export function ShelfLocationStepFlow({
   const { t } = useTranslation()
   const [quickAddName, setQuickAddName] = useState("")
   const [addStepDialogOpen, setAddStepDialogOpen] = useState(false)
-  const locationValues = form.watch("locationValues")
+  const locationValues = locationForm.values
   const currentStep = locationOptions.steps[locationStepIndex]
   const currentStepId = currentStep?.id ?? ""
   const currentStepLabel =
@@ -220,9 +222,7 @@ export function ShelfLocationStepFlow({
 
   const handleSelectValue = (value: string) => {
     if (!currentStepId) return
-    form.setValue(`locationValues.${currentStepId}`, value, {
-      shouldValidate: true,
-    })
+    locationForm.setStepValue(currentStepId, value)
     if (selectOnly) {
       onAfterSelect?.()
     }
@@ -232,9 +232,7 @@ export function ShelfLocationStepFlow({
     const trimmed = quickAddName.trim()
     if (!trimmed || !currentStepId) return
     await onAddLocationValue(currentStepId, trimmed)
-    form.setValue(`locationValues.${currentStepId}`, trimmed, {
-      shouldValidate: true,
-    })
+    locationForm.setStepValue(currentStepId, trimmed)
     setQuickAddName("")
     if (selectOnly) {
       onAfterSelect?.()
@@ -245,9 +243,7 @@ export function ShelfLocationStepFlow({
     if (!currentStepId) return
     await onUpdateLocationValue(currentStepId, currentName, name)
     if ((locationValues[currentStepId] ?? "") === currentName) {
-      form.setValue(`locationValues.${currentStepId}`, name, {
-        shouldValidate: true,
-      })
+      locationForm.setStepValue(currentStepId, name)
     }
   }
 
@@ -255,17 +251,15 @@ export function ShelfLocationStepFlow({
     if (!currentStepId) return
     await onDeleteLocationValue(currentStepId, name)
     if ((locationValues[currentStepId] ?? "") === name) {
-      form.setValue(`locationValues.${currentStepId}`, "", {
-        shouldValidate: true,
-      })
+      locationForm.setStepValue(currentStepId, "")
     }
   }
 
   const handleDeleteStep = async (stepId: string) => {
     await onDeleteLocationStep(stepId)
-    const nextValues = { ...form.getValues("locationValues") }
+    const nextValues = { ...locationForm.getValues() }
     delete nextValues[stepId]
-    form.setValue("locationValues", nextValues)
+    locationForm.setValues(nextValues)
   }
 
   if (locationOptions.steps.length === 0) {

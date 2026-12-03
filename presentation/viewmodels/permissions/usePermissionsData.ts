@@ -1,6 +1,6 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, type QueryObserverResult } from "@tanstack/react-query"
 
 import type { PermissionConfig, PermissionRole } from "@/domain/entities/permission/Permission"
 import type { User } from "@/domain/entities/User"
@@ -19,7 +19,7 @@ export type PermissionsDataResult = {
   isFetching: boolean
   isError: boolean
   error: Error | null
-  refetch: () => Promise<unknown>
+  refetch: () => Promise<QueryObserverResult<PermissionsQueryData, Error>>
 }
 
 export function usePermissionsData(

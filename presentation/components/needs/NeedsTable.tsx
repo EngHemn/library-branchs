@@ -72,7 +72,7 @@ export function NeedsTable({
       header: t("needs.table.columns.category"),
       sortable: true,
       sortValue: (need) => need.category,
-      cell: (need) => t(`needs.categories.${need.category}` as any),
+      cell: (need) => t(`needs.categories.${need.category}`),
     },
     {
       key: "requestedBy",

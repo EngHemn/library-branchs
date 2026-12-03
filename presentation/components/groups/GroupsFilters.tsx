@@ -10,10 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { GroupStatus } from "@/domain/entities/group/Group"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
-
-export type GroupStatusFilter = "all" | GroupStatus
+import type { GroupStatusFilter } from "@/presentation/viewmodels/groups/GroupsViewModelState"
 
 type GroupsFiltersProps = {
   searchQuery: string

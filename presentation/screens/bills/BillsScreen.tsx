@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { PlusIcon, RefreshCwIcon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -22,20 +22,26 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import type { Bill } from "@/domain/entities/bill/Bill"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { GetBillsUseCase } from "@/domain/usecases/bills/GetBillsUseCase"
+import type { CompanyManagementUseCase } from "@/domain/usecases/companies/CompanyManagementUseCase"
 import { BillsFilters } from "@/presentation/components/bills/BillsFilters"
 import { BillsTable } from "@/presentation/components/bills/BillsTable"
 import { useDashboardBreadcrumbs } from "@/presentation/hooks/useDashboardBreadcrumbs"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import { CompaniesTab } from "@/presentation/screens/companies/CompaniesTab"
 import { useBillsViewModel } from "@/presentation/viewmodels/bills/useBillsViewModel"
 
 type BillsScreenProps = {
   authUseCase: AuthUseCase
   getBillsUseCase: GetBillsUseCase
+  companyManagementUseCase: CompanyManagementUseCase
 }
+
+type BillsTab = "bills" | "companies"
 
 function LoadingBillsScreen() {
   return (
@@ -50,8 +56,14 @@ function LoadingBillsScreen() {
   )
 }
 
-export function BillsScreen({ authUseCase, getBillsUseCase }: BillsScreenProps) {
+export function BillsScreen({
+  authUseCase,
+  getBillsUseCase,
+  companyManagementUseCase,
+}: BillsScreenProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const activeTab: BillsTab = searchParams.get("tab") === "companies" ? "companies" : "bills"
   const viewModel = useBillsViewModel(authUseCase, getBillsUseCase)
   const { state } = viewModel
   const { t } = useTranslation()
@@ -102,35 +114,61 @@ export function BillsScreen({ authUseCase, getBillsUseCase }: BillsScreenProps) 
                 <h1 className="text-2xl font-bold tracking-normal">{t("bills.title")}</h1>
                 <p className="mt-1 text-sm text-muted-foreground">{t("bills.subtitle")}</p>
               </div>
-              <Button onClick={() => router.push("/dashboard/bills/create")}>
-                <PlusIcon />
-                {t("bills.addBill")}
-              </Button>
+              {activeTab === "bills" ? (
+                <Button onClick={() => router.push("/dashboard/bills/create")}>
+                  <PlusIcon />
+                  {t("bills.addBill")}
+                </Button>
+              ) : null}
             </section>
 
-            <BillsFilters
-              searchQuery={state.filters.searchQuery}
-              branchFilter={state.filters.branchFilter}
-              addedByFilter={state.filters.addedByFilter}
-              dateFrom={state.filters.dateFrom}
-              dateTo={state.filters.dateTo}
-              branchFilterOptions={state.branchFilterOptions}
-              addedByFilterOptions={state.addedByFilterOptions}
-              showBranchFilter={state.showBranchFilter}
-              onSearchQueryChange={viewModel.setSearchQuery}
-              onBranchFilterChange={viewModel.setBranchFilter}
-              onAddedByFilterChange={viewModel.setAddedByFilter}
-              onDateFromChange={viewModel.setDateFrom}
-              onDateToChange={viewModel.setDateTo}
-            />
+            <Tabs
+              value={activeTab}
+              onValueChange={(value) =>
+                router.replace(
+                  value === "companies" ? "/dashboard/bills?tab=companies" : "/dashboard/bills",
+                  { scroll: false }
+                )
+              }
+              className="gap-4"
+            >
+              <TabsList className="grid w-full grid-cols-2 sm:w-fit">
+                <TabsTrigger value="bills">{t("bills.tabs.bills")}</TabsTrigger>
+                <TabsTrigger value="companies">{t("bills.tabs.companies")}</TabsTrigger>
+              </TabsList>
 
-            <BillsTable
-              bills={state.filteredBills}
-              showBranchColumn={state.showBranchColumn}
-              onView={(bill) => router.push(`/dashboard/bills/${bill.id}`)}
-              onEdit={(bill) => router.push(`/dashboard/bills/${bill.id}/edit`)}
-              onDelete={(bill) => setDeleteBill(bill)}
-            />
+              <TabsContent value="bills" className="space-y-5">
+                <BillsFilters
+                  searchQuery={state.filters.searchQuery}
+                  branchFilter={state.filters.branchFilter}
+                  addedByFilter={state.filters.addedByFilter}
+                  dateFrom={state.filters.dateFrom}
+                  dateTo={state.filters.dateTo}
+                  branchFilterOptions={state.branchFilterOptions}
+                  addedByFilterOptions={state.addedByFilterOptions}
+                  showBranchFilter={state.showBranchFilter}
+                  onSearchQueryChange={viewModel.setSearchQuery}
+                  onBranchFilterChange={viewModel.setBranchFilter}
+                  onAddedByFilterChange={viewModel.setAddedByFilter}
+                  onDateFromChange={viewModel.setDateFrom}
+                  onDateToChange={viewModel.setDateTo}
+                />
+                <BillsTable
+                  bills={state.filteredBills}
+                  showBranchColumn={state.showBranchColumn}
+                  onView={(bill) => router.push(`/dashboard/bills/${bill.id}`)}
+                  onEdit={(bill) => router.push(`/dashboard/bills/${bill.id}/edit`)}
+                  onDelete={(bill) => setDeleteBill(bill)}
+                />
+              </TabsContent>
+
+              <TabsContent value="companies">
+                <CompaniesTab
+                  authUseCase={authUseCase}
+                  companyManagementUseCase={companyManagementUseCase}
+                />
+              </TabsContent>
+            </Tabs>
           </div>
         </TooltipProvider>
       ) : null}

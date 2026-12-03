@@ -62,9 +62,7 @@ export function useTranslatorsViewModel(
   async function deleteTranslator(translatorId: string): Promise<void> {
     try {
       await deleteTranslatorAsync(translatorId)
-    } catch {
-      // error captured in deleteError mutation state
-    }
+    } catch {}
   }
 
   async function reload(): Promise<void> {

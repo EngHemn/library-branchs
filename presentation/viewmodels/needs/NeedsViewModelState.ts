@@ -1,3 +1,15 @@
+import type { NeedCategory } from "@/domain/entities/need/NeedCategory"
+import type { NeedPriority } from "@/domain/entities/need/NeedPriority"
+import type { NeedStatus } from "@/domain/entities/need/NeedStatus"
+
+export type NeedCategoryFilter = "all" | NeedCategory
+
+export type NeedPriorityFilter = "all" | NeedPriority
+
+export type NeedStatusFilter = "all" | NeedStatus
+
+export type NeedBranchFilter = "all" | string
+
 export type AsyncStatus = "idle" | "loading" | "success" | "error"
 
 export type NeedsViewModelState = {
@@ -6,10 +18,10 @@ export type NeedsViewModelState = {
   summary: import("@/domain/entities/need/Need").NeedSummary | null
   summaryStatus: AsyncStatus
   searchQuery: string
-  categoryFilter: import("@/presentation/components/needs/NeedsFilters").NeedCategoryFilter
-  branchFilter: import("@/presentation/components/needs/NeedsFilters").NeedBranchFilter
-  priorityFilter: import("@/presentation/components/needs/NeedsFilters").NeedPriorityFilter
-  statusFilter: import("@/presentation/components/needs/NeedsFilters").NeedStatusFilter
+  categoryFilter: NeedCategoryFilter
+  branchFilter: NeedBranchFilter
+  priorityFilter: NeedPriorityFilter
+  statusFilter: NeedStatusFilter
   dateFrom: string | null
   dateTo: string | null
   filteredNeeds: import("@/domain/entities/need/Need").NeedListItem[]

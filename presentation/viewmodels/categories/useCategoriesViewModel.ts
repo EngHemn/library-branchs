@@ -199,9 +199,7 @@ export function useCategoriesViewModel(
     setFormError(null)
     try {
       await saveMutation.mutateAsync({ values, mode: formMode, categoryId: editingCategoryId })
-    } catch {
-      // error handled in onError callback
-    }
+    } catch {}
   }
 
   async function concatCategories(
@@ -210,18 +208,14 @@ export function useCategoriesViewModel(
     setConcatError(null)
     try {
       await concatMutation.mutateAsync(values)
-    } catch {
-      // error handled in onError callback
-    }
+    } catch {}
   }
 
   async function deleteCategory(categoryId: string): Promise<void> {
     setOperationError(null)
     try {
       await deleteMutation.mutateAsync(categoryId)
-    } catch {
-      // error handled in onError callback
-    }
+    } catch {}
   }
 
   async function reload(): Promise<void> {

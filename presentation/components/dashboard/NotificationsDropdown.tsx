@@ -21,6 +21,8 @@ import {
   translateNotificationTitle,
   translateNotificationMessage,
 } from "@/presentation/i18n/translateNotification"
+import type { TranslateParams } from "@/domain/i18n/TranslationKey"
+import type { TranslationKey } from "@/presentation/i18n/messages"
 
 type NotificationsDropdownProps = {
   unreadCount?: number
@@ -29,7 +31,7 @@ type NotificationsDropdownProps = {
 
 function formatNotificationTime(
   value: string,
-  t: any
+  t: (key: TranslationKey, params?: TranslateParams) => string
 ): string {
   const date = new Date(value)
   const now = new Date()
@@ -46,7 +48,7 @@ function NotificationPreview({
   t,
 }: {
   notification: Notification
-  t: any
+  t: (key: TranslationKey, params?: TranslateParams) => string
 }) {
   const displayTitle = translateNotificationTitle(notification.title, t)
   const displayMessage = translateNotificationMessage(notification.message, t)

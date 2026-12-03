@@ -14,7 +14,7 @@ import type { GetOrdersUseCase } from "@/domain/usecases/orders/GetOrdersUseCase
 import {
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+} from "@/domain/services/dashboardBranchScope"
 import type {
   CreateOrderStatus,
   CreateOrderViewModelState,
@@ -88,9 +88,7 @@ export function useCreateOrderViewModel(
   async function save(values: OrderFormValues): Promise<void> {
     try {
       await mutateAsync(values)
-    } catch {
-      // error captured in mutationError state
-    }
+    } catch {}
   }
 
   const user = userQuery.data ?? null

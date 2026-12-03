@@ -11,12 +11,13 @@ import {
 } from "@/domain/schemas/needFormSchema"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { NeedManagementUseCase } from "@/domain/usecases/needs/NeedManagementUseCase"
-import { isBranchScopedDashboardUser } from "@/lib/dashboardBranchScope"
-import { getNeedBranchFormOptions } from "@/lib/needBranchScope"
+import { isBranchScopedDashboardUser } from "@/domain/services/dashboardBranchScope"
+import { getNeedBranchFormOptions } from "@/domain/services/needBranchScope"
 import type {
   EditNeedStatus,
   EditNeedViewModelState,
 } from "./EditNeedViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type EditNeedViewModel = {
   state: EditNeedViewModelState
@@ -29,6 +30,7 @@ export function useEditNeedViewModel(
   authUseCase: AuthUseCase,
   needManagementUseCase: NeedManagementUseCase
 ): EditNeedViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const [error, setError] = useState<string | null>(null)
   const queryClient = useQueryClient()
 
@@ -101,7 +103,9 @@ export function useEditNeedViewModel(
   }, [needQuery.data, form])
 
   const user = userQuery.data ?? null
-  const branchOptions = user ? getNeedBranchFormOptions(user) : []
+  const branchOptions = user
+    ? getNeedBranchFormOptions(user, branchDirectory)
+    : []
   const requestedByOptions = optionsQuery.data?.requesters ?? []
 
   const updateMutation = useMutation({

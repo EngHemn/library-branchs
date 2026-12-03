@@ -3,6 +3,14 @@ import type { SaleBook } from "@/domain/entities/sales/SaleBook"
 
 const SALES_CART_STORAGE_PREFIX = "liba.sales.cart"
 
+type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue }
+
 export type StoredSalesCart = {
   cart: CartItem[]
   shoppingBranchId: string | null
@@ -35,29 +43,30 @@ function isSaleBook(value: Record<string, string | number | null>): value is Sal
   )
 }
 
-function isStoredCartItem(value: unknown): value is StoredCartItemShape {
-  if (typeof value !== "object" || value === null) {
+function isStoredCartItem(value: JsonValue): value is StoredCartItemShape {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false
   }
 
-  const record = value as Record<string, unknown>
+  const record = value
   const book = record.book
 
   return (
     typeof book === "object" &&
     book !== null &&
+    !Array.isArray(book) &&
     isSaleBook(book as Record<string, string | number | null>) &&
     typeof record.quantity === "number" &&
     record.quantity > 0
   )
 }
 
-function isStoredSalesCart(value: unknown): value is StoredSalesCartShape {
-  if (typeof value !== "object" || value === null) {
+function isStoredSalesCart(value: JsonValue): value is StoredSalesCartShape {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
     return false
   }
 
-  const record = value as Record<string, unknown>
+  const record = value
 
   if (!Array.isArray(record.cart)) {
     return false
@@ -93,7 +102,7 @@ export function readStoredSalesCart(userId: string): StoredSalesCart {
   }
 
   try {
-    const parsed: unknown = JSON.parse(raw)
+    const parsed: JsonValue = JSON.parse(raw)
 
     if (!isStoredSalesCart(parsed)) {
       return { cart: [], shoppingBranchId: null, displayedBranchId: null }

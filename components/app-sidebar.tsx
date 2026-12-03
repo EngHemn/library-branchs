@@ -29,7 +29,7 @@ import {
 
 import type { BranchType } from "@/domain/entities/branch/Branch"
 import type { LoginType } from "@/domain/entities/LoginType"
-import { getLoginTypeLabel } from "@/lib/loginTypeLabel"
+import { getLoginTypeLabel } from "@/presentation/helpers/loginTypeLabel"
 import type { TranslationKey } from "@/presentation/i18n/messages"
 import { NavMain, type SidebarGroup } from "@/components/nav-main"
 import { NavUser } from "@/components/nav-user"

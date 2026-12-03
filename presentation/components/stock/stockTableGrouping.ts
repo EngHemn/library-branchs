@@ -21,7 +21,6 @@ export function hasSubBranches(group: StockTableGroup): boolean {
   return group.subBranchRows.length > 0
 }
 
-/** Row used for parent-column values (main branch stock when present). */
 export function getParentStockRow(group: StockTableGroup): StockRow {
   if (group.mainRow) {
     return group.mainRow

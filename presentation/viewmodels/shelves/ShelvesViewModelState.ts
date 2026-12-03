@@ -1,6 +1,7 @@
 import type { Shelf, ShelfSummary } from "@/domain/entities/shelf/Shelf"
 import type { ShelfType } from "@/domain/entities/shelf/ShelfType"
-import type { ShelfBranchFilter } from "@/presentation/components/shelves/ShelvesFilters"
+
+export type ShelfBranchFilter = "all" | string
 
 export type AsyncStatus = "idle" | "loading" | "success" | "error"
 

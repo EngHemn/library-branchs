@@ -6,15 +6,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { LowStockAlert } from "@/domain/entities/alert/LowStockAlert"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { LowStockAlertUseCase } from "@/domain/usecases/alerts/LowStockAlertUseCase"
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import {
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
-} from "@/lib/dashboardBranchScope"
-import type {
-  LowStockAlertBranchFilter,
-  LowStockAlertStatusFilter,
-} from "@/presentation/components/alerts/LowStockAlertsFilters"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
+
+export type LowStockAlertStatusFilter = "all" | "active" | "resolved"
+
+export type LowStockAlertBranchFilter = "all" | string
 
 type AsyncStatus = "idle" | "loading" | "success" | "error"
 
@@ -83,6 +84,7 @@ export function useLowStockAlertsViewModel(
   authUseCase: AuthUseCase,
   lowStockAlertUseCase: LowStockAlertUseCase
 ): LowStockAlertsViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState("")
   const [branchFilter, setBranchFilter] =
@@ -163,10 +165,8 @@ export function useLowStockAlertsViewModel(
   const branchScope = user
     ? getDashboardBranchScope(
         user,
-        fakeBranches.map((branch) => ({
-          id: branch.id,
-          name: branch.branchName,
-        }))
+        toDashboardBranches(branchDirectory),
+        branchDirectory
       )
     : null
   const allAlerts = alertsQuery.data ?? []

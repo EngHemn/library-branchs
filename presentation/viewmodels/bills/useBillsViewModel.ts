@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import type { Bill } from "@/domain/entities/bill/Bill"
 import type { User } from "@/domain/entities/User"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
@@ -12,7 +11,8 @@ import {
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import type {
   BillAddedByFilter,
@@ -23,6 +23,8 @@ import type {
   BillsStatus,
   BillsViewModelState,
 } from "./BillsViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 export type { BillBranchFilter } from "./BillsViewModelState"
 export type { BillBranchFilterOption } from "./BillsViewModelState"
 export type { BillAddedByFilter } from "./BillsViewModelState"
@@ -48,11 +50,6 @@ const defaultFilters: BillsFilterState = {
   dateTo: null,
 }
 
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
-
 function resolveBranchFilterId(
   branchFilter: BillBranchFilter,
   userBranchId: string
@@ -60,20 +57,29 @@ function resolveBranchFilterId(
   return branchFilter === "current" ? userBranchId : branchFilter
 }
 
-function getScopedBranchIds(user: User): string[] {
-  return getDashboardBranchScope(user, allDashboardBranches).branchIds
+function getScopedBranchIds(user: User, branchDirectory: Branch[]): string[] {
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  ).branchIds
 }
 
 function getBranchFilterOptions(
   user: User,
-  currentBranchLabel: string
+  currentBranchLabel: string,
+  branchDirectory: Branch[]
 ): BillBranchFilterOption[] {
   if (isBranchScopedDashboardUser(user)) {
     return []
   }
 
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   const otherBranches = branchScope.branches
     .filter((branch) => branch.id !== userBranchId)
@@ -170,6 +176,7 @@ export function useBillsViewModel(
   authUseCase: AuthUseCase,
   getBillsUseCase: GetBillsUseCase
 ): BillsViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<BillsFilterState>(defaultFilters)
@@ -230,9 +237,13 @@ export function useBillsViewModel(
   const showBranchFilter = !isBranchScopedUser
   const showBranchColumn = !isBranchScopedUser && filters.branchFilter !== "current"
   const branchFilterOptions = user
-    ? getBranchFilterOptions(user, t("bills.filters.currentBranch"))
+    ? getBranchFilterOptions(
+        user,
+        t("bills.filters.currentBranch"),
+        branchDirectory
+      )
     : []
-  const scopedBranchIds = user ? getScopedBranchIds(user) : []
+  const scopedBranchIds = user ? getScopedBranchIds(user, branchDirectory) : []
 
   const allBills = bills ?? []
   const scopedBills = allBills.filter((bill) => scopedBranchIds.includes(bill.branchId))

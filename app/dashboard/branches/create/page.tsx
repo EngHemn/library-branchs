@@ -4,6 +4,7 @@ import { BranchManagementFakeDataSource } from "@/data/datasources/BranchManagem
 import { BranchManagementRepositoryImpl } from "@/data/repositories/BranchManagementRepositoryImpl"
 import { BranchManagementUseCase } from "@/domain/usecases/branch/BranchManagementUseCase"
 import { CreateBranchScreen } from "@/presentation/screens/branch-management/CreateBranchScreen"
+import { dashboardAuthUseCase } from "@/app/dashboard/dashboardAuthDependencies"
 
 const branchManagementFakeDataSource = new BranchManagementFakeDataSource()
 const branchManagementRepository = new BranchManagementRepositoryImpl(
@@ -15,6 +16,9 @@ const branchManagementUseCase = new BranchManagementUseCase(
 
 export default function CreateBranchPage() {
   return (
-    <CreateBranchScreen branchManagementUseCase={branchManagementUseCase} />
+    <CreateBranchScreen
+      authUseCase={dashboardAuthUseCase}
+      branchManagementUseCase={branchManagementUseCase}
+    />
   )
 }

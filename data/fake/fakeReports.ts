@@ -8,7 +8,7 @@ import type {
   ReportChartPoint,
   ReportKpi,
   ReportMetricTrend,
-  ReportsBundle,
+  ReportsSnapshot,
   ReportsQuery,
   ReportTable,
 } from "@/domain/entities/reports/Reports"
@@ -59,6 +59,30 @@ const kpiTemplates: Record<
     { label: "Active Groups", baseValue: 36 },
     { label: "Assigned Books", baseValue: 1240 },
     { label: "Group Revenue", baseValue: 18600, prefix: "$" },
+  ],
+  lowAlerts: [
+    { label: "Active Alerts", baseValue: 42 },
+    { label: "Critical", baseValue: 8 },
+    { label: "Resolved (period)", baseValue: 96 },
+    { label: "Avg Days Low", baseValue: 5, suffix: " days" },
+  ],
+  needs: [
+    { label: "Open Needs", baseValue: 24 },
+    { label: "In Progress", baseValue: 11 },
+    { label: "Completed", baseValue: 78 },
+    { label: "High Priority", baseValue: 6 },
+  ],
+  shelf: [
+    { label: "Total Shelves", baseValue: 186 },
+    { label: "Utilization", baseValue: 74, suffix: "%" },
+    { label: "Titles on Shelf", baseValue: 8420 },
+    { label: "Empty Slots", baseValue: 124 },
+  ],
+  bills: [
+    { label: "Bills Recorded", baseValue: 48 },
+    { label: "Total Spend", baseValue: 28400, prefix: "$" },
+    { label: "Avg Bill Value", baseValue: 592, prefix: "$" },
+    { label: "Pending Review", baseValue: 6 },
   ],
   members: [
     { label: "New Members", baseValue: 186 },
@@ -234,70 +258,11 @@ function buildCharts(query: ReportsQuery): ReportChart[] {
   )
 }
 
-const orderReportAuthors = [
-  "Elena Vasquez",
-  "James Okonkwo",
-  "Marie Dubois",
-  "Ahmed Hassan",
-  "Yuki Tanaka",
-]
-const orderReportBooks = [
-  "The Silent Archive",
-  "River of Glass",
-  "Midnight Atlas",
-  "Letters from the Harbor",
-  "The Last Cartographer",
-]
-const orderReportTranslators = [
-  "Sofia Lindström",
-  "Carlos Mendez",
-  "Fatima Al-Rashid",
-  "No translator",
-  "Henrik Voss",
-]
-const orderReportCategories = [
-  "Fiction",
-  "Non-fiction",
-  "Children",
-  "Academic",
-  "Poetry",
-]
-
-function buildOrderReportRows(
-  labels: string[],
-  seed: number,
-  multiplier: number,
-  valuePrefix?: string
-): Record<string, string>[] {
-  return labels.map((label, index) => {
-    const orders = Math.max(1, Math.round(12 * multiplier * (0.7 + ((seed + index * 13) % 60) / 100)))
-    const units = Math.max(1, Math.round(orders * (2 + (index % 3))))
-    const value = Math.round(orders * (180 + index * 45) * multiplier)
-
-    return {
-      name: label,
-      orders: orders.toLocaleString(),
-      units: units.toLocaleString(),
-      value: valuePrefix === "$" ? `$${value.toLocaleString()}` : value.toLocaleString(),
-    }
-  })
-}
-
 function buildTables(query: ReportsQuery): ReportTable[] {
   const branchLabel =
     query.branchId === "all"
       ? "All branches"
       : (fakeBranches.find((b) => b.id === query.branchId)?.branchName ?? "Branch")
-
-  const seed = hashSeed(`${query.branchId}-${query.dateFrom}-${query.dateTo}-orders`)
-  const multiplier = getBranchMultiplier(query.branchId) * getDateMultiplier(query)
-
-  const orderTableColumns = [
-    { key: "name", label: "Name" },
-    { key: "orders", label: "Orders", align: "right" as const },
-    { key: "units", label: "Units", align: "right" as const },
-    { key: "value", label: "Value", align: "right" as const },
-  ]
 
   return [
     {
@@ -314,38 +279,6 @@ function buildTables(query: ReportsQuery): ReportTable[] {
         { metric: "Date range", value: `${query.dateFrom} → ${query.dateTo}` },
         { metric: "Period preset", value: periodLabels[query.period] },
       ],
-    },
-    {
-      id: "table-orders-by-author",
-      title: "Orders by Author",
-      description: "Purchase order volume and value grouped by author",
-      category: "orders",
-      columns: orderTableColumns,
-      rows: buildOrderReportRows(orderReportAuthors, seed, multiplier, "$"),
-    },
-    {
-      id: "table-orders-by-book",
-      title: "Orders by Book",
-      description: "Top titles by order frequency and spend",
-      category: "orders",
-      columns: orderTableColumns,
-      rows: buildOrderReportRows(orderReportBooks, seed + 17, multiplier, "$"),
-    },
-    {
-      id: "table-orders-by-translator",
-      title: "Orders by Translator",
-      description: "Order activity for translated editions",
-      category: "orders",
-      columns: orderTableColumns,
-      rows: buildOrderReportRows(orderReportTranslators, seed + 31, multiplier, "$"),
-    },
-    {
-      id: "table-orders-by-category",
-      title: "Orders by Category",
-      description: "Order volume and value by book category",
-      category: "orders",
-      columns: orderTableColumns,
-      rows: buildOrderReportRows(orderReportCategories, seed + 47, multiplier, "$"),
     },
   ]
 }
@@ -364,7 +297,7 @@ export function getReportBranchOptions(): { id: string; name: string }[] {
   ]
 }
 
-export function getFakeReports(query: ReportsQuery): ReportsBundle {
+export function getFakeReports(query: ReportsQuery): ReportsSnapshot {
   const branches = getReportBranchOptions()
   const branchName =
     branches.find((branch) => branch.id === query.branchId)?.name ?? "All branches"

@@ -54,9 +54,7 @@ export function LoginForm({
     event.preventDefault()
     try {
       await onSubmit()
-    } catch {
-      // Login errors are surfaced via view model state, not thrown to the UI runtime.
-    }
+    } catch {}
   }
 
   return (

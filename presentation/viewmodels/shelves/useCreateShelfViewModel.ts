@@ -15,13 +15,14 @@ import {
   getDefaultShelfBranchId,
   getShelfBranchFormOptions,
   getShelfDashboardBranchScope,
-} from "@/lib/shelfBranchScope"
+} from "@/domain/services/shelfBranchScope"
 import type {
   CreateShelfStatus,
   CreateShelfViewModelState,
   ShelfFormStep,
 } from "./CreateShelfViewModelState"
 import { useShelfLocationOptionsMutations } from "./useShelfLocationOptionsMutations"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type CreateShelfViewModel = {
   state: CreateShelfViewModelState
@@ -68,6 +69,7 @@ export function useCreateShelfViewModel(
   authUseCase: AuthUseCase,
   shelfManagementUseCase: ShelfManagementUseCase
 ): CreateShelfViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [error, setError] = useState<string | null>(null)
   const [currentStep, setCurrentStep] = useState<ShelfFormStep>(1)
@@ -101,8 +103,12 @@ export function useCreateShelfViewModel(
   })
 
   const user = userQuery.data ?? null
-  const branchScope = user ? getShelfDashboardBranchScope(user) : null
-  const branchOptions = user ? getShelfBranchFormOptions(user) : []
+  const branchScope = user
+    ? getShelfDashboardBranchScope(user, branchDirectory)
+    : null
+  const branchOptions = user
+    ? getShelfBranchFormOptions(user, branchDirectory)
+    : []
   const canSelectBranch = branchScope?.showBranchFilter ?? false
   const locationOptions = locationOptionsQuery.data ?? null
 
@@ -284,9 +290,7 @@ export function useCreateShelfViewModel(
 
     try {
       await createMutation.mutateAsync(form.getValues())
-    } catch {
-      // handled in onError
-    }
+    } catch {}
   }
 
   const isLoading = userQuery.isLoading || locationOptionsQuery.isLoading

@@ -52,9 +52,7 @@ export function useAuthorsViewModel(
   async function deleteAuthor(authorId: string): Promise<void> {
     try {
       await deleteAuthorAsync(authorId)
-    } catch {
-      // error captured in deleteError mutation state
-    }
+    } catch {}
   }
 
   async function reload(): Promise<void> {

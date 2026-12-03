@@ -8,6 +8,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { Toaster } from "@/components/ui/sonner"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { dashboardAuthUseCase } from "@/app/dashboard/dashboardAuthDependencies"
+import { dashboardLookupUseCase } from "@/app/dashboard/lookupDependencies"
 import { readStoredSessionUser } from "@/lib/authSession"
 import { setAuthBranchTypeCookie } from "@/lib/authSessionCookie"
 import {
@@ -16,6 +17,7 @@ import {
 } from "@/lib/mainBranchRouteAccess"
 import { DashboardHeader } from "@/presentation/components/dashboard/DashboardHeader"
 import { DashboardBreadcrumbProvider } from "@/presentation/hooks/useDashboardBreadcrumbs"
+import { LookupProvider } from "@/presentation/hooks/useLookup"
 import { useLocale } from "@/presentation/i18n/useLocale"
 
 export default function DashboardLayout({
@@ -79,20 +81,22 @@ export default function DashboardLayout({
     : undefined
 
   return (
-    <DashboardBreadcrumbProvider>
-      <SidebarProvider>
-        <AppSidebar
-          branchType={resolvedUser?.branchType}
-          loginType={resolvedUser?.loginType}
-          user={sidebarUser}
-          onLogout={handleLogout}
-        />
-        <SidebarInset>
-          <DashboardHeader />
-          {children}
-          <Toaster position={isRtl ? "top-left" : "top-right"} />
-        </SidebarInset>
-      </SidebarProvider>
-    </DashboardBreadcrumbProvider>
+    <LookupProvider lookupUseCase={dashboardLookupUseCase}>
+      <DashboardBreadcrumbProvider>
+        <SidebarProvider>
+          <AppSidebar
+            branchType={resolvedUser?.branchType}
+            loginType={resolvedUser?.loginType}
+            user={sidebarUser}
+            onLogout={handleLogout}
+          />
+          <SidebarInset>
+            <DashboardHeader />
+            {children}
+            <Toaster position={isRtl ? "top-left" : "top-right"} />
+          </SidebarInset>
+        </SidebarProvider>
+      </DashboardBreadcrumbProvider>
+    </LookupProvider>
   )
 }

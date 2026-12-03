@@ -22,10 +22,8 @@ import type {
   CreateStockFormValues,
   EditStockFormValues,
 } from "@/domain/schemas/stockFormSchema"
-import {
-  StockBookSearchCombobox,
-  type StockBookOption,
-} from "@/presentation/components/stock/StockBookSearchCombobox"
+import { StockBookSearchCombobox } from "@/presentation/components/stock/StockBookSearchCombobox"
+import type { StockBookOption } from "@/presentation/viewmodels/stock/CreateStockViewModelState"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type SelectOption = {

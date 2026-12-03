@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import type {
   StaffMember,
   StaffRole,
@@ -14,9 +13,11 @@ import type { User } from "@/domain/entities/User"
 import { isBranchScopedStaffPermissionsUser } from "@/domain/services/staffPermissionsScope"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { StaffManagementUseCase } from "@/domain/usecases/staff/StaffManagementUseCase"
-import { resolveUserBranchId, getDashboardBranchScope } from "@/lib/dashboardBranchScope"
+import { resolveUserBranchId, getDashboardBranchScope, toDashboardBranches } from "@/domain/services/dashboardBranchScope"
 import type { StaffBranchFilter, StaffBranchFilterOption, StaffFilterState, StaffManagementDialog, StaffManagementPageStatus, StaffManagementViewModelState, StaffRoleFilter, StaffStatusFilter } from "./StaffManagementViewModelState"
 import { useStaffDeleteDialog } from "./useStaffDeleteDialog"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type StaffManagementViewModel = {
   state: StaffManagementViewModelState
@@ -39,11 +40,6 @@ const defaultFilters: StaffFilterState = {
   branchFilter: "current",
   statusFilter: "all",
 }
-
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
 
 const emptyStats: StaffStats = {
   totalStaff: 0,
@@ -101,9 +97,16 @@ function matchesStaffBranchFilter(
   return member.branchId === effectiveBranchId
 }
 
-function getStaffBranchFilterOptions(user: User): StaffBranchFilterOption[] {
+function getStaffBranchFilterOptions(
+  user: User,
+  branchDirectory: Branch[]
+): StaffBranchFilterOption[] {
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
   const currentBranch = branchScope.branches.find(
     (branch) => branch.id === userBranchId
   )
@@ -127,6 +130,7 @@ export function useStaffManagementViewModel(
   authUseCase: AuthUseCase,
   staffManagementUseCase: StaffManagementUseCase
 ): StaffManagementViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<StaffFilterState>(defaultFilters)
   const [dialog, setDialog] = useState<StaffManagementDialog>(null)
@@ -240,7 +244,9 @@ export function useStaffManagementViewModel(
   const showBranchColumn =
     showBranchFilter && filters.branchFilter === "all"
   const showBranchAdminRole = user ? !isBranchScopedStaffPermissionsUser(user) : true
-  const branchFilterOptions = user ? getStaffBranchFilterOptions(user) : []
+  const branchFilterOptions = user
+    ? getStaffBranchFilterOptions(user, branchDirectory)
+    : []
 
   const filteredStaff = scopedStaff.filter(
     (member) =>

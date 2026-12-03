@@ -17,7 +17,7 @@ import {
   isSingleBranchManagedUser,
   scopeStockMovementsForUser,
   scopeStockRowsForUser,
-} from "@/lib/salesStockBranchScope"
+} from "@/domain/services/salesStockBranchScope"
 import { useStockQueries } from "./useStockQueries"
 import type { StockViewModelState } from "./StockViewModelState"
 
@@ -199,8 +199,7 @@ export function useStockViewModel(
       await stockData.addStock(input)
       setIsAddStockDialogOpen(false)
       setSelectedStockRow(null)
-    } catch {
-    }
+    } catch {}
   }
 
   async function reduceStock(input: ReduceStockInput): Promise<void> {
@@ -208,8 +207,7 @@ export function useStockViewModel(
       await stockData.reduceStock(input)
       setIsReduceStockDialogOpen(false)
       setSelectedStockRow(null)
-    } catch {
-    }
+    } catch {}
   }
 
   async function transferStock(input: TransferStockInput): Promise<void> {
@@ -217,8 +215,7 @@ export function useStockViewModel(
       await stockData.transferStock(input)
       setIsTransferDialogOpen(false)
       setSelectedStockRow(null)
-    } catch {
-    }
+    } catch {}
   }
 
   function toggleStockGroupExpanded(groupId: string): void {

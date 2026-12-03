@@ -14,8 +14,8 @@ import {
   readStoredSalesCart,
   writeStoredSalesCart,
 } from "@/lib/salesCartStorage"
-import { resolveUserBranchId } from "@/lib/dashboardBranchScope"
-import { isSingleBranchManagedUser } from "@/lib/salesStockBranchScope"
+import { resolveUserBranchId } from "@/domain/services/dashboardBranchScope"
+import { isSingleBranchManagedUser } from "@/domain/services/salesStockBranchScope"
 import { useSalesData } from "./useSalesData"
 import type { BranchNode, SalesFilter, SalesViewModelState } from "./SalesViewModelState"
 export type { BranchNode } from "./SalesViewModelState"
@@ -263,8 +263,7 @@ export function useSalesViewModel(
       if (userId) {
         clearStoredSalesCart(userId)
       }
-    } catch {
-    }
+    } catch {}
   }
 
   const { branches, books } = salesData

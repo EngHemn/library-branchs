@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import type {
   ActivityLog,
   ActivityLogAction,
@@ -18,7 +17,8 @@ import {
   isBranchScopedDashboardUser,
   resolveUserBranchId,
   type DashboardBranchScope,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 import type { TranslationKey } from "@/presentation/i18n/messages"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import type {
@@ -29,6 +29,8 @@ import type {
   ActivityStaffFilter,
   AsyncStatus,
 } from "./ActivityLogsViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 export type ActivityLogsViewModel = {
   state: ActivityLogsViewModelState
@@ -44,11 +46,6 @@ type ActivityLogsQueryData = {
   branchOptions: ActivityLogBranchOption[]
   staffOptions: ActivityLogStaffOption[]
 }
-
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
 
 function matchesSearch(log: ActivityLog, query: string): boolean {
   const normalizedQuery = query.trim().toLowerCase()
@@ -75,14 +72,19 @@ function resolveBranchFilterId(
 
 function getBranchFilterOptions(
   user: User,
-  t: (key: TranslationKey) => string
+  t: (key: TranslationKey) => string,
+  branchDirectory: Branch[]
 ): ActivityBranchFilterOption[] {
   if (isBranchScopedDashboardUser(user)) {
     return []
   }
 
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   const otherBranches = branchScope.branches
     .filter((branch) => branch.id !== userBranchId)
@@ -154,6 +156,7 @@ export function useActivityLogsViewModel(
   authUseCase: AuthUseCase,
   getActivityLogsUseCase: GetActivityLogsUseCase
 ): ActivityLogsViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const { t } = useTranslation()
   const [searchQuery, setSearchQuery] = useState("")
   const [actionFilter, setActionFilter] = useState<ActivityActionFilter>("all")
@@ -187,10 +190,18 @@ export function useActivityLogsViewModel(
   const user = userQuery.data ?? null
   const userBranchId = user ? resolveUserBranchId(user) : ""
   const isSingleBranchScoped = user ? isBranchScopedDashboardUser(user) : false
-  const branchScope = user ? getDashboardBranchScope(user, allDashboardBranches) : null
+  const branchScope = user
+    ? getDashboardBranchScope(
+        user,
+        toDashboardBranches(branchDirectory),
+        branchDirectory
+      )
+    : null
   const scopedBranchIds = branchScope?.branchIds ?? []
   const showBranchFilter = !isSingleBranchScoped
-  const branchFilterOptions = user ? getBranchFilterOptions(user, t) : []
+  const branchFilterOptions = user
+    ? getBranchFilterOptions(user, t, branchDirectory)
+    : []
 
   useEffect(() => {
     if (!user || !branchScope) return

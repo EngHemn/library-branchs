@@ -32,11 +32,12 @@ import {
 
   getGroupBranchFormOptions,
 
-} from "@/lib/groupBranchScope"
+} from "@/domain/services/groupBranchScope"
 
-import { isBranchScopedDashboardUser } from "@/lib/dashboardBranchScope"
+import { isBranchScopedDashboardUser } from "@/domain/services/dashboardBranchScope"
 
 import type { EditGroupStatus, EditGroupViewModelState } from "./EditGroupViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 
 
@@ -85,6 +86,7 @@ export function useEditGroupViewModel(
   groupManagementUseCase: GroupManagementUseCase
 
 ): EditGroupViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
 
   const [error, setError] = useState<string | null>(null)
 
@@ -214,7 +216,9 @@ export function useEditGroupViewModel(
 
   const defaultBranchId = user ? getDefaultGroupBranchId(user) : ""
 
-  const branchOptions = user ? getGroupBranchFormOptions(user) : []
+  const branchOptions = user
+    ? getGroupBranchFormOptions(user, branchDirectory)
+    : []
 
 
 

@@ -20,7 +20,6 @@ import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type BookBranchesTableProps = {
   branchStocks: BranchStock[]
-  /** Sub-branch users see stock counts as cards instead of a multi-branch table. */
   variant?: "table" | "summary"
 }
 

@@ -272,6 +272,7 @@
     "memberRequired": "ئەندام پێویستە",
     "publicationDateRequired": "بەرواری بڵاوکردنەوە پێویستە",
     "companyNameRequired": "ناوی کۆمپانیا پێویستە",
+    "companyRequired": "کۆمپانیا پێویستە",
     "billDateRequired": "بەرواری پسوولە پێویستە",
     "phoneRequired": "ژمارەی تەلەفۆن پێویستە",
     "phoneNumberRequired": "ژمارەی تەلەفۆن پێویستە",

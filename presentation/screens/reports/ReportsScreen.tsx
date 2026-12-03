@@ -7,8 +7,11 @@ import {
   BoxesIcon,
   CalendarCheckIcon,
   ClipboardListIcon,
+  FileTextIcon,
   LayersIcon,
   LanguagesIcon,
+  LibraryBigIcon,
+  PackageSearchIcon,
   PenLineIcon,
   RefreshCwIcon,
   ShoppingCartIcon,
@@ -24,7 +27,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import type {
   ReportCategory,
   ReportChart,
@@ -34,13 +37,17 @@ import type {
 import { REPORT_CHARTS_PER_TAB } from "@/domain/entities/reports/Reports"
 import type { GetReportsUseCase } from "@/domain/usecases/reports/GetReportsUseCase"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
+import { RankedReportTablesSection } from "@/presentation/components/reports/RankedReportTablesSection"
 import { ReportDataTable } from "@/presentation/components/reports/ReportDataTable"
 import { ReportRechart } from "@/presentation/components/reports/ReportRechart"
+import {
+  ReportTabsBar,
+  type ReportTabItem,
+} from "@/presentation/components/reports/ReportTabsBar"
 import { ReportsFilters } from "@/presentation/components/reports/ReportsFilters"
 import { ReportsSummaryCards } from "@/presentation/components/reports/ReportsSummaryCards"
 import { useDashboardBreadcrumbs } from "@/presentation/hooks/useDashboardBreadcrumbs"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
-import type { TranslationKey } from "@/presentation/i18n/messages"
 import { useReportsViewModel } from "@/presentation/viewmodels/reports/useReportsViewModel"
 
 type ReportsScreenProps = {
@@ -48,21 +55,20 @@ type ReportsScreenProps = {
   getReportsUseCase: GetReportsUseCase
 }
 
-const reportTabs: {
-  value: ReportCategory
-  labelKey: TranslationKey
-  icon: typeof BarChart3Icon
-}[] = [
+const reportTabs: ReportTabItem[] = [
   { value: "overview", labelKey: "reports.tabs.overview", icon: BarChart3Icon },
   { value: "sales", labelKey: "reports.tabs.sales", icon: ShoppingCartIcon },
   { value: "inventory", labelKey: "reports.tabs.inventory", icon: BoxesIcon },
+  { value: "orders", labelKey: "reports.tabs.orders", icon: ClipboardListIcon },
   { value: "groups", labelKey: "reports.tabs.groups", icon: LayersIcon },
+  { value: "needs", labelKey: "reports.tabs.needs", icon: PackageSearchIcon },
+  { value: "shelf", labelKey: "reports.tabs.shelf", icon: LibraryBigIcon },
+  { value: "bills", labelKey: "reports.tabs.bills", icon: FileTextIcon },
   { value: "members", labelKey: "reports.tabs.members", icon: UsersIcon },
   { value: "authors", labelKey: "reports.tabs.authors", icon: PenLineIcon },
   { value: "translators", labelKey: "reports.tabs.translators", icon: LanguagesIcon },
   { value: "bookings", labelKey: "reports.tabs.bookings", icon: CalendarCheckIcon },
   { value: "books", labelKey: "reports.tabs.books", icon: BookOpenIcon },
-  { value: "orders", labelKey: "reports.tabs.orders", icon: ClipboardListIcon },
 ]
 
 function chartsForTab(charts: ReportChart[], category: ReportCategory): ReportChart[] {
@@ -76,7 +82,7 @@ function kpisForTab(kpis: ReportKpi[], category: ReportCategory): ReportKpi[] {
 }
 
 function tablesForTab(tables: ReportTable[], category: ReportCategory): ReportTable[] {
-  if (category === "overview" || category === "orders") {
+  if (category === "overview") {
     return tables.filter((table) => table.category === category)
   }
   return []
@@ -179,21 +185,19 @@ export function ReportsScreen({ authUseCase, getReportsUseCase }: ReportsScreenP
               viewModel.setCategory(value as ReportCategory)
             }
           >
-            <div className="overflow-x-auto pb-1">
-              <TabsList variant="line" className="w-max min-w-full justify-start">
-                {reportTabs.map((tab) => (
-                  <TabsTrigger key={tab.value} value={tab.value}>
-                    <tab.icon className="size-4" />
-                    {t(tab.labelKey)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </div>
+            <ReportTabsBar
+              tabs={reportTabs}
+              activeCategory={state.category}
+              onSelectCategory={viewModel.setCategory}
+            />
 
             {reportTabs.map((tab) => {
               const tabCharts = chartsForTab(reports.charts, tab.value)
               const tabKpis = kpisForTab(reports.kpis, tab.value)
               const tabTables = tablesForTab(reports.tables, tab.value)
+              const tabRankedTables = state.rankedTables.filter(
+                (tableState) => tableState.table.category === tab.value
+              )
 
               return (
                 <TabsContent
@@ -212,6 +216,11 @@ export function ReportsScreen({ authUseCase, getReportsUseCase }: ReportsScreenP
                   </div>
 
                   <ReportsSummaryCards kpis={tabKpis} />
+
+                  <RankedReportTablesSection
+                    tables={tabRankedTables}
+                    onToggleDirection={viewModel.toggleRankDirection}
+                  />
 
                   {tabCharts.length > 0 ? (
                     <div className="grid gap-4 md:grid-cols-2">

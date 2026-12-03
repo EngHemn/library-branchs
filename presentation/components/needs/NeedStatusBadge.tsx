@@ -28,7 +28,7 @@ export function NeedStatusBadge({ status }: NeedStatusBadgeProps) {
 
   return (
     <Badge variant="secondary" className={statusStyles[status]}>
-      {t(`needs.statuses.${status}` as any)}
+      {t(`needs.statuses.${status}`)}
     </Badge>
   )
 }

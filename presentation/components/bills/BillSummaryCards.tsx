@@ -11,7 +11,7 @@ import type { BillDetail } from "@/domain/entities/bill/BillDetail"
 import {
   formatBillDate,
   formatBillTime,
-} from "@/presentation/components/bills/billDisplay"
+} from "@/presentation/helpers/billDisplay"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 

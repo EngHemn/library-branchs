@@ -272,6 +272,7 @@
     "memberRequired": "العضو مطلوب",
     "publicationDateRequired": "تاريخ النشر مطلوب",
     "companyNameRequired": "اسم الشركة مطلوب",
+    "companyRequired": "الشركة مطلوبة",
     "billDateRequired": "تاريخ الفاتورة مطلوب",
     "phoneRequired": "رقم الهاتف مطلوب",
     "phoneNumberRequired": "رقم الهاتف مطلوب",

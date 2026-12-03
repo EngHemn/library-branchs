@@ -18,8 +18,9 @@ import {
   getDashboardBranchScope,
   matchesDashboardBranchFilter,
   type DashboardBranchScope,
-} from "@/lib/dashboardBranchScope"
+} from "@/domain/services/dashboardBranchScope"
 import type { DashboardFilterState, DashboardStatus, DashboardViewModelState } from "./DashboardViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type DashboardViewModel = {
   state: DashboardViewModelState
@@ -109,6 +110,7 @@ export function useDashboardViewModel(
   authUseCase: AuthUseCase,
   getDashboardSummaryUseCase: GetDashboardSummaryUseCase
 ): DashboardViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [filterState, setFilterState] = useState<DashboardFilterState>(defaultFilterState)
   const { data, isPending, isFetching, isError, error, refetch } = useQuery<DashboardQueryData>({
@@ -143,7 +145,9 @@ export function useDashboardViewModel(
   const summary = data?.summary ?? null
 
   const branchScope: DashboardBranchScope | null =
-    user && summary ? getDashboardBranchScope(user, summary.branches) : null
+    user && summary
+      ? getDashboardBranchScope(user, summary.branches, branchDirectory)
+      : null
 
   const scopedBranchIds = branchScope?.branchIds ?? []
 

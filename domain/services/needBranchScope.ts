@@ -1,24 +1,31 @@
-import { fakeBranches } from "@/data/fake/fakeBranches"
+import type { Branch } from "@/domain/entities/branch/Branch"
 import type { NeedListItem, NeedSummary } from "@/domain/entities/need/Need"
 import type { User } from "@/domain/entities/User"
 import type { NeedBranchOption } from "@/domain/repositories/NeedRepository"
 import {
+  type DashboardBranchScope,
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
-
-export function getNeedDashboardBranchScope(user: User) {
-  return getDashboardBranchScope(user, allDashboardBranches)
+export function getNeedDashboardBranchScope(
+  user: User,
+  branchDirectory: Branch[]
+): DashboardBranchScope {
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 }
 
-export function getNeedBranchFormOptions(user: User): NeedBranchOption[] {
-  const branchScope = getNeedDashboardBranchScope(user)
+export function getNeedBranchFormOptions(
+  user: User,
+  branchDirectory: Branch[]
+): NeedBranchOption[] {
+  const branchScope = getNeedDashboardBranchScope(user, branchDirectory)
 
   return branchScope.branches.map((branch) => ({
     id: branch.id,
@@ -30,15 +37,23 @@ export function getDefaultNeedBranchId(user: User): string {
   return resolveUserBranchId(user)
 }
 
-export function getScopedNeedBranchIds(user: User): string[] {
-  return getDashboardBranchScope(user, allDashboardBranches).branchIds
+export function getScopedNeedBranchIds(
+  user: User,
+  branchDirectory: Branch[]
+): string[] {
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  ).branchIds
 }
 
 export function filterNeedsByBranchScope(
   needs: NeedListItem[],
-  user: User
+  user: User,
+  branchDirectory: Branch[]
 ): NeedListItem[] {
-  const scopedBranchIds = getScopedNeedBranchIds(user)
+  const scopedBranchIds = getScopedNeedBranchIds(user, branchDirectory)
 
   if (isBranchScopedDashboardUser(user)) {
     const userBranchId = resolveUserBranchId(user)

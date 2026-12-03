@@ -14,8 +14,8 @@ import type { GetOrdersUseCase } from "@/domain/usecases/orders/GetOrdersUseCase
 import {
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
-import { toOrderDateInputValue } from "@/presentation/components/orders/orderDisplay"
+} from "@/domain/services/dashboardBranchScope"
+import { toOrderDateInputValue } from "@/presentation/helpers/orderDisplay"
 import type { EditOrderStatus, EditOrderViewModelState } from "./EditOrderViewModelState"
 
 type EditOrderViewModel = {
@@ -132,9 +132,7 @@ export function useEditOrderViewModel(
   async function save(values: OrderFormValues): Promise<void> {
     try {
       await mutateAsync(values)
-    } catch {
-      // error captured in mutationError state
-    }
+    } catch {}
   }
 
   const queryError = detailQuery.error ?? optionsQuery.error ?? userQuery.error

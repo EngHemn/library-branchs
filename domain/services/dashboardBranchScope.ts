@@ -1,4 +1,4 @@
-import { fakeBranches } from "@/data/fake/fakeBranches"
+import type { Branch } from "@/domain/entities/branch/Branch"
 import type { DashboardBranch } from "@/domain/entities/dashboard/DashboardSummary"
 import type { User } from "@/domain/entities/User"
 
@@ -7,12 +7,20 @@ export type DashboardBranchScope = {
   branchIds: string[]
   defaultBranchId: string
   allowAllBranches: boolean
-  /** Main-branch users can pick sub-branches; sub users see only their branch data. */
   showBranchFilter: boolean
 }
 
 const DEFAULT_MAIN_BRANCH_ID = "BR-001"
 const DEFAULT_SUB_BRANCH_ID = "BR-002"
+
+export function toDashboardBranches(
+  branchDirectory: Branch[]
+): DashboardBranch[] {
+  return branchDirectory.map((branch) => ({
+    id: branch.id,
+    name: branch.branchName,
+  }))
+}
 
 export function isBranchScopedDashboardUser(
   user: Pick<User, "branchType" | "loginType">
@@ -30,12 +38,15 @@ export function resolveUserBranchId(
   user: Pick<User, "branchType"> & { branchId?: string }
 ): string {
   if (user.branchId) return user.branchId
-  return user.branchType === "sub" ? DEFAULT_SUB_BRANCH_ID : DEFAULT_MAIN_BRANCH_ID
+  return user.branchType === "sub"
+    ? DEFAULT_SUB_BRANCH_ID
+    : DEFAULT_MAIN_BRANCH_ID
 }
 
 export function getDashboardBranchScope(
   user: User,
-  allBranches: DashboardBranch[]
+  allBranches: DashboardBranch[],
+  branchDirectory: Branch[]
 ): DashboardBranchScope {
   const branchId = resolveUserBranchId(user)
 
@@ -44,9 +55,9 @@ export function getDashboardBranchScope(
   if (isBranchScopedDashboardUser(user)) {
     const branch =
       allBranches.find((item) => item.id === branchId) ??
-      fakeBranches
-        .filter((item) => item.id === branchId)
-        .map((item) => ({ id: item.id, name: item.branchName }))[0]
+      toDashboardBranches(
+        branchDirectory.filter((item) => item.id === branchId)
+      )[0]
 
     const branches = branch ? [branch] : []
 
@@ -59,7 +70,7 @@ export function getDashboardBranchScope(
     }
   }
 
-  const mainBranch = fakeBranches.find((item) => item.id === branchId)
+  const mainBranch = branchDirectory.find((item) => item.id === branchId)
 
   if (!mainBranch || mainBranch.type !== "main") {
     return {
@@ -73,8 +84,11 @@ export function getDashboardBranchScope(
 
   const scopedIds = new Set<string>([mainBranch.id])
 
-  for (const branch of fakeBranches) {
-    if (branch.type === "sub" && branch.parentBranch === mainBranch.branchName) {
+  for (const branch of branchDirectory) {
+    if (
+      branch.type === "sub" &&
+      branch.parentBranch === mainBranch.branchName
+    ) {
       scopedIds.add(branch.id)
     }
   }
@@ -103,8 +117,11 @@ export function matchesDashboardBranchFilter(
   return scopedBranchIds.includes(itemBranchId)
 }
 
-export function getSubBranchNetworkBranchIds(userBranchId: string): string[] {
-  const userBranch = fakeBranches.find((item) => item.id === userBranchId)
+export function getSubBranchNetworkBranchIds(
+  userBranchId: string,
+  branchDirectory: Branch[]
+): string[] {
+  const userBranch = branchDirectory.find((item) => item.id === userBranchId)
 
   if (!userBranch || userBranch.type !== "sub") {
     return [userBranchId]
@@ -117,7 +134,7 @@ export function getSubBranchNetworkBranchIds(userBranchId: string): string[] {
 
   const networkIds = new Set<string>([userBranchId])
 
-  for (const branch of fakeBranches) {
+  for (const branch of branchDirectory) {
     if (branch.type === "main" && branch.branchName === parentName) {
       networkIds.add(branch.id)
     }

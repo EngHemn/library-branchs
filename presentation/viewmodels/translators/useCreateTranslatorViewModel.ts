@@ -21,7 +21,7 @@ type CreateTranslatorViewModel = {
 export function useCreateTranslatorViewModel(
   getTranslatorsUseCase: GetTranslatorsUseCase
 ): CreateTranslatorViewModel {
-  const form = useForm<TranslatorFormInput, unknown, TranslatorFormValues>({
+  const form = useForm<TranslatorFormInput, undefined, TranslatorFormValues>({
     resolver: zodResolver(translatorFormSchema),
     defaultValues: {
       name: "",
@@ -48,9 +48,7 @@ export function useCreateTranslatorViewModel(
   async function save(values: TranslatorFormValues): Promise<void> {
     try {
       await mutateAsync(values)
-    } catch {
-      // error captured in mutationError state
-    }
+    } catch {}
   }
 
   const status: CreateTranslatorStatus = isSaved ? "saved" : isSaving ? "saving" : "ready"

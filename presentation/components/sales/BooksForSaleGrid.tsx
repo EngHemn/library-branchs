@@ -185,7 +185,6 @@ export function BooksForSaleGrid({
             </div>
           </div>
         )}
-        {/* card of viewing other branch */}
         {isViewingOtherBranch && shoppingBranch && displayedBranch && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 dark:border-amber-800 dark:bg-amber-950/30">
             <div className="flex items-center gap-1.5">

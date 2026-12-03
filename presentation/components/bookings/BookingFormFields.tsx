@@ -30,10 +30,8 @@ import { Textarea } from "@/components/ui/textarea"
 import type { BookingFormOption } from "@/domain/entities/booking/BookingFormOptions"
 import type { BookingFormValues } from "@/domain/schemas/bookingFormSchema"
 import { cn } from "@/lib/utils"
-import {
-  BookingSearchCombobox,
-  type BookingComboboxOption,
-} from "@/presentation/components/bookings/BookingSearchCombobox"
+import { BookingSearchCombobox } from "@/presentation/components/bookings/BookingSearchCombobox"
+import type { BookingComboboxOption } from "@/presentation/viewmodels/bookings/EditBookingViewModelState"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 const CREATE_BOOK_HREF = "/dashboard/books/create"

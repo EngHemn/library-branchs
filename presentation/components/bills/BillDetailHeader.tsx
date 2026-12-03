@@ -4,11 +4,13 @@ import { ArrowLeftIcon, PencilIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { BillDetail } from "@/domain/entities/bill/BillDetail"
+import { getCompanyViewHref } from "@/lib/companyLink"
 import {
   formatBillDate,
   formatBillPrice,
   formatBillTime,
-} from "@/presentation/components/bills/billDisplay"
+} from "@/presentation/helpers/billDisplay"
+import { DashboardEntityLink } from "@/presentation/components/shared/DashboardEntityLink"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
@@ -26,7 +28,14 @@ export function BillDetailHeader({ bill, onBack, onEdit }: BillDetailHeaderProps
     <section className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <p className="font-mono text-xs text-muted-foreground">{bill.id}</p>
-        <h1 className="text-2xl font-bold tracking-normal">{bill.companyName}</h1>
+        <h1 className="text-2xl font-bold tracking-normal">
+          <DashboardEntityLink
+            href={getCompanyViewHref(bill.companyId)}
+            className="underline-offset-4 hover:underline"
+          >
+            {bill.companyName}
+          </DashboardEntityLink>
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t("bills.detail.importBillFor", {
             branchName: bill.branchName,

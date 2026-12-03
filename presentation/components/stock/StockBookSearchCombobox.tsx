@@ -13,15 +13,9 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import type { StockBookOption } from "@/presentation/viewmodels/stock/CreateStockViewModelState"
 
 const ADD_BOOK_HREF = "/dashboard/books/create"
-
-export type StockBookOption = {
-  id: string
-  title: string
-  isbn: string
-  author: string
-}
 
 type StockBookSearchComboboxProps = {
   books: StockBookOption[]

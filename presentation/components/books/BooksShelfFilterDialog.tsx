@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { useForm, type UseFormReturn } from "react-hook-form"
+import { useForm } from "react-hook-form"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -13,9 +13,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import type { ShelfLocationOptions } from "@/domain/entities/shelf/ShelfLocationOptions"
-import type { BookFormValues } from "@/domain/schemas/bookFormSchema"
 import { BookFormLocationField } from "@/presentation/components/books/BookFormLocationField"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import type { LocationValuesController } from "@/presentation/components/shelves/ShelfLocationStepFlow"
 
 type ShelfFilterFormValues = {
   locationValues: Record<string, string>
@@ -61,6 +61,16 @@ export function BooksShelfFilterDialog({
     defaultValues: { locationValues: {} },
   })
 
+  const locationForm: LocationValuesController = {
+    values: form.watch("locationValues"),
+    getValues: () => form.getValues("locationValues"),
+    setStepValue: (stepId, value) =>
+      form.setValue(`locationValues.${stepId}`, value, {
+        shouldValidate: true,
+      }),
+    setValues: (values) => form.setValue("locationValues", values),
+  }
+
   useEffect(() => {
     if (!open) return
     form.reset({ locationValues })
@@ -86,7 +96,7 @@ export function BooksShelfFilterDialog({
         </DialogHeader>
 
         <BookFormLocationField
-          form={form as unknown as UseFormReturn<BookFormValues>}
+          locationForm={locationForm}
           locationOptions={locationOptions}
           disabled={isManagingLocation}
           locationManageError={locationManageError}

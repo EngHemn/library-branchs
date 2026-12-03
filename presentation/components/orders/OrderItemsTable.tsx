@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/data-table"
 import type { OrderItem } from "@/domain/entities/order/OrderDetail"
 import { OrderActionButton } from "@/presentation/components/orders/OrderActionButton"
-import { formatOrderPriceInDinar } from "@/presentation/components/orders/orderDisplay"
+import { formatOrderPriceInDinar } from "@/presentation/helpers/orderDisplay"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import {

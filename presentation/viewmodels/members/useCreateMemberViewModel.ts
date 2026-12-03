@@ -15,12 +15,12 @@ import {
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { BranchManagementUseCase } from "@/domain/usecases/branch/BranchManagementUseCase"
 import type { MemberManagementUseCase } from "@/domain/usecases/members/MemberManagementUseCase"
-import { resolveUserBranchId } from "@/lib/dashboardBranchScope"
+import { resolveUserBranchId } from "@/domain/services/dashboardBranchScope"
 import type { CreateMemberStatus, CreateMemberViewModelState } from "./CreateMemberViewModelState"
 
 type CreateMemberViewModel = {
   state: CreateMemberViewModelState
-  form: ReturnType<typeof useForm<MemberFormInput, unknown, MemberFormValues>>
+  form: ReturnType<typeof useForm<MemberFormInput, undefined, MemberFormValues>>
   save: (values: MemberFormValues) => Promise<void>
 }
 
@@ -48,7 +48,7 @@ export function useCreateMemberViewModel(
   memberManagementUseCase: MemberManagementUseCase,
   branchManagementUseCase: BranchManagementUseCase
 ): CreateMemberViewModel {
-  const form = useForm<MemberFormInput, unknown, MemberFormValues>({
+  const form = useForm<MemberFormInput, undefined, MemberFormValues>({
     resolver: zodResolver(memberFormSchema),
     defaultValues: {
       memberName: "",

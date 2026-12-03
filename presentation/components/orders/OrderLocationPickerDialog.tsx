@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { OrderLocationMap } from "@/presentation/components/orders/OrderLocationMap"
-import { normalizeCoordinate } from "@/presentation/components/orders/orderDisplay"
+import { normalizeCoordinate } from "@/presentation/helpers/orderDisplay"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type OrderLocationPickerDialogProps = {

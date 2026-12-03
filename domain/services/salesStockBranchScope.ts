@@ -4,7 +4,7 @@ import type { User } from "@/domain/entities/User"
 import {
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+} from "@/domain/services/dashboardBranchScope"
 
 export function isSingleBranchManagedUser(
   user: Pick<User, "branchType" | "loginType">

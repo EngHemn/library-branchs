@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { getBillLineFinalPrice } from "@/domain/entities/bill/BillLineItem"
 import type { BillBookOption } from "@/domain/repositories/BillManagementRepository"
 import type { BillFormLineItem } from "@/domain/schemas/billFormSchema"
-import { formatBillPrice } from "@/presentation/components/bills/billDisplay"
+import { formatBillPrice } from "@/presentation/helpers/billDisplay"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 

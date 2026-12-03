@@ -92,7 +92,7 @@ export function NeedFormFields({
                   <SelectContent>
                     {NEED_CATEGORIES.map((category) => (
                       <SelectItem key={category} value={category}>
-                        {t(`needs.categories.${category}` as any)}
+                        {t(`needs.categories.${category}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -140,7 +140,7 @@ export function NeedFormFields({
                   <SelectContent>
                     {NEED_PRIORITIES.map((priority) => (
                       <SelectItem key={priority} value={priority}>
-                        {t(`needs.priorities.${priority}` as any)}
+                        {t(`needs.priorities.${priority}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>

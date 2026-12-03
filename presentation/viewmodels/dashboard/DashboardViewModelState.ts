@@ -9,7 +9,7 @@ import type {
   DashboardSummary,
 } from "@/domain/entities/dashboard/DashboardSummary"
 import type { User } from "@/domain/entities/User"
-import type { DashboardBranchScope } from "@/lib/dashboardBranchScope"
+import type { DashboardBranchScope } from "@/domain/services/dashboardBranchScope"
 
 export type DashboardFilterState = {
   branchId: string

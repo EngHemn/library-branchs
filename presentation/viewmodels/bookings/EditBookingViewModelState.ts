@@ -3,7 +3,12 @@
 import type { Booking } from "@/domain/entities/booking/Booking"
 import type { BookingFormOption } from "@/domain/entities/booking/BookingFormOptions"
 import type { BookingManagementUseCase } from "@/domain/usecases/bookings/BookingManagementUseCase"
-import type { BookingComboboxOption } from "@/presentation/components/bookings/BookingSearchCombobox"
+
+export type BookingComboboxOption = {
+  value: string
+  label: string
+  searchText?: string
+}
 
 export type EditBookingStatus =
   | "idle"

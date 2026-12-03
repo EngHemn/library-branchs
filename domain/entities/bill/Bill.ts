@@ -7,6 +7,7 @@ export type Bill = {
   id: string
   branchId: string
   branchName: string
+  companyId: string
   companyName: string
   billDate: string
   phoneNumber: string

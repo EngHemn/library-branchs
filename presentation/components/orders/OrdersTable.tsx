@@ -24,7 +24,7 @@ import {
   formatOrderPriceInDinar,
   formatOrderTime,
   orderDateSortValue,
-} from "@/presentation/components/orders/orderDisplay"
+} from "@/presentation/helpers/orderDisplay"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 

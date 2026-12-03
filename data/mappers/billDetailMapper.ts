@@ -22,6 +22,7 @@ export function toBillDetail(record: FakeBillRecord): BillDetail {
     id: record.id,
     branchId: record.branchId,
     branchName: record.branchName,
+    companyId: record.companyId,
     companyName: record.companyName,
     billDate: record.billDate,
     phoneNumber: record.phoneNumber,

@@ -5,10 +5,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { NotificationsUseCase } from "@/domain/usecases/notifications/NotificationsUseCase"
 import type { NotificationsViewModelState } from "./NotificationsViewModelState"
 
+type NotificationActionCallbacks = {
+  onSuccess?: () => void
+  onError?: () => void
+}
+
 type NotificationsViewModel = {
   state: NotificationsViewModelState
-  markAsRead: (id: string, options?: any) => void
-  markAllAsRead: (options?: any) => void
+  markAsRead: (id: string, options?: NotificationActionCallbacks) => void
+  markAllAsRead: (options?: NotificationActionCallbacks) => void
 }
 
 export function useNotificationsViewModel(
@@ -61,7 +66,9 @@ export function useNotificationsViewModel(
       isError,
       error: isError ? (error as Error).message : null,
     },
-    markAsRead: (id: string, options?: any) => markAsReadMutation.mutate(id, options),
-    markAllAsRead: (options?: any) => markAllAsReadMutation.mutate(undefined, options),
+    markAsRead: (id: string, options?: NotificationActionCallbacks) =>
+      markAsReadMutation.mutate(id, options),
+    markAllAsRead: (options?: NotificationActionCallbacks) =>
+      markAllAsReadMutation.mutate(undefined, options),
   }
 }

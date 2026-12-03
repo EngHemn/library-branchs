@@ -14,7 +14,7 @@ import type {
   UpdateOrderInput,
 } from "@/domain/repositories/OrderManagementRepository"
 import type { Result } from "@/domain/result/Result"
-import { toOrderDateTime } from "@/presentation/components/orders/orderDisplay"
+import { toStoredDateTime } from "@/data/mappers/dateTimeMapper"
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => {
@@ -125,8 +125,8 @@ export class OrderManagementFakeDataSource {
       branchId: branch.id,
       branchName: branch.branchName,
       supplierName: input.supplierName.trim(),
-      orderDate: toOrderDateTime(input.orderDate),
-      expectedDeliveryDate: toOrderDateTime(input.expectedDeliveryDate),
+      orderDate: toStoredDateTime(input.orderDate),
+      expectedDeliveryDate: toStoredDateTime(input.expectedDeliveryDate),
       status: input.status,
       totalAmount: input.totalAmount,
       itemCount: uniqueBookIds.length,
@@ -173,8 +173,8 @@ export class OrderManagementFakeDataSource {
       branchId: branch.id,
       branchName: branch.branchName,
       supplierName: input.supplierName.trim(),
-      orderDate: toOrderDateTime(input.orderDate, currentOrder.orderDate),
-      expectedDeliveryDate: toOrderDateTime(
+      orderDate: toStoredDateTime(input.orderDate, currentOrder.orderDate),
+      expectedDeliveryDate: toStoredDateTime(
         input.expectedDeliveryDate,
         currentOrder.expectedDeliveryDate
       ),

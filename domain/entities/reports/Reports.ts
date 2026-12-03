@@ -1,16 +1,9 @@
-export type ReportPeriod = "7d" | "30d" | "90d" | "ytd"
+import type { RankedReportTable } from "@/domain/entities/reports/RankedReportTable"
+import type { ReportCategory } from "@/domain/entities/reports/ReportCategory"
 
-export type ReportCategory =
-  | "overview"
-  | "sales"
-  | "inventory"
-  | "groups"
-  | "members"
-  | "authors"
-  | "translators"
-  | "bookings"
-  | "books"
-  | "orders"
+export type { ReportCategory } from "@/domain/entities/reports/ReportCategory"
+
+export type ReportPeriod = "7d" | "30d" | "90d" | "ytd"
 
 export type ReportChartType = "bar" | "line" | "area" | "pie"
 
@@ -26,6 +19,7 @@ export type ReportsQuery = {
   branchId: string
   dateFrom: string
   dateTo: string
+  scopeBranchIds: string[] | null
 }
 
 export type ReportKpi = {
@@ -71,7 +65,7 @@ export type ReportTable = {
   rows: ReportTableRow[]
 }
 
-export type ReportsBundle = {
+export type ReportsSnapshot = {
   period: ReportPeriod
   periodLabel: string
   branchId: string
@@ -83,6 +77,10 @@ export type ReportsBundle = {
   kpis: ReportKpi[]
   charts: ReportChart[]
   tables: ReportTable[]
+}
+
+export type ReportsBundle = ReportsSnapshot & {
+  rankedTables: RankedReportTable[]
 }
 
 export const REPORT_CHARTS_PER_TAB = 10

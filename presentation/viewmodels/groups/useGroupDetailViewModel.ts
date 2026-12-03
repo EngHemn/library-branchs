@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import type { GroupAssignedBook } from "@/domain/entities/group/Group"
 import type { Sale } from "@/domain/entities/sales/Sale"
 import type { User } from "@/domain/entities/User"
@@ -13,7 +12,8 @@ import {
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import { buildGroupSalesReport } from "@/domain/services/group/buildGroupSalesReport"
 import { emptyGroupSalesReport } from "@/domain/entities/group/GroupSalesReport"
@@ -25,6 +25,8 @@ import type {
   GroupSalesFilterState,
   GroupSalesHistoryStatus,
 } from "./GroupDetailViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type GroupDetailViewModel = {
   state: GroupDetailViewModelState
@@ -51,11 +53,6 @@ const defaultSalesFilters: GroupSalesFilterState = {
   dateTo: null,
 }
 
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
-
 function resolveBranchFilterId(
   branchFilter: string,
   userBranchId: string
@@ -66,14 +63,19 @@ function resolveBranchFilterId(
 function getBranchFilterOptions(
   user: User,
   allBranchesLabel: string,
-  currentBranchLabel: string
+  currentBranchLabel: string,
+  branchDirectory: Branch[]
 ): GroupBranchFilterOption[] {
   if (isBranchScopedDashboardUser(user)) {
     return []
   }
 
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   const otherBranches = branchScope.branches
     .filter((branch) => branch.id !== userBranchId)
@@ -193,6 +195,7 @@ export function useGroupDetailViewModel(
   groupManagementUseCase: GroupManagementUseCase,
   options?: GroupDetailViewModelOptions
 ): GroupDetailViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const { t } = useTranslation()
   const [booksFilters, setBooksFilters] = useState<GroupBooksFilterState>(() => ({
     ...defaultBooksFilters,
@@ -263,11 +266,16 @@ export function useGroupDetailViewModel(
     ? getBranchFilterOptions(
         user,
         t("groups.filters.allBranches"),
-        t("groups.filters.currentBranch")
+        t("groups.filters.currentBranch"),
+        branchDirectory
       )
     : []
   const scopedBranchIds = user
-    ? getDashboardBranchScope(user, allDashboardBranches).branchIds
+    ? getDashboardBranchScope(
+        user,
+        toDashboardBranches(branchDirectory),
+        branchDirectory
+      ).branchIds
     : []
 
   const groupBooks = groupQuery.data?.books ?? []

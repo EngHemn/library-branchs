@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
 import type { Sale } from "@/domain/entities/sales/Sale"
 import type { User } from "@/domain/entities/User"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
@@ -11,8 +10,9 @@ import type { SalesUseCase } from "@/domain/usecases/sales/SalesUseCase"
 import {
   getDashboardBranchScope,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
-import { isSingleBranchManagedUser } from "@/lib/salesStockBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
+import { isSingleBranchManagedUser } from "@/domain/services/salesStockBranchScope"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import type {
   SalesHistoryBranchFilter,
@@ -22,6 +22,8 @@ import type {
   SalesHistoryStatusFilter,
   SalesHistoryViewModelState,
 } from "./SalesHistoryViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 export type { SalesHistoryStatusFilter } from "./SalesHistoryViewModelState"
 export type { SalesHistoryBranchFilter } from "./SalesHistoryViewModelState"
 export type { SalesHistoryBranchFilterOption } from "./SalesHistoryViewModelState"
@@ -44,11 +46,6 @@ const defaultFilters: SalesHistoryFilterState = {
   dateFrom: null,
   dateTo: null,
 }
-
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
 
 function matchesBookSearch(sale: Sale, searchQuery: string): boolean {
   const normalizedQuery = searchQuery.trim().toLowerCase()
@@ -88,8 +85,12 @@ function matchesDateRange(
   return true
 }
 
-function getScopedBranchIds(user: User): string[] {
-  return getDashboardBranchScope(user, allDashboardBranches).branchIds
+function getScopedBranchIds(user: User, branchDirectory: Branch[]): string[] {
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  ).branchIds
 }
 
 function resolveBranchFilterId(
@@ -101,14 +102,19 @@ function resolveBranchFilterId(
 
 function getBranchFilterOptions(
   user: User,
-  currentBranchLabel: string
+  currentBranchLabel: string,
+  branchDirectory: Branch[]
 ): SalesHistoryBranchFilterOption[] {
   if (isSingleBranchManagedUser(user)) {
     return []
   }
 
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   const otherBranches = branchScope.branches
     .filter((branch) => branch.id !== userBranchId)
@@ -157,6 +163,7 @@ export function useSalesHistoryViewModel(
   authUseCase: AuthUseCase,
   salesUseCase: SalesUseCase
 ): SalesHistoryViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const { t } = useTranslation()
   const [filters, setFilters] = useState<SalesHistoryFilterState>(defaultFilters)
 
@@ -189,9 +196,13 @@ export function useSalesHistoryViewModel(
   const showBranchFilter = !isSubBranch
   const showBranchColumn = !isSubBranch && filters.branchFilter !== "current"
   const branchFilterOptions = user
-    ? getBranchFilterOptions(user, t("sales.history.currentBranch"))
+    ? getBranchFilterOptions(
+        user,
+        t("sales.history.currentBranch"),
+        branchDirectory
+      )
     : []
-  const scopedBranchIds = user ? getScopedBranchIds(user) : []
+  const scopedBranchIds = user ? getScopedBranchIds(user, branchDirectory) : []
 
   const sales = salesHistoryQuery.data ?? []
   const filteredSales =

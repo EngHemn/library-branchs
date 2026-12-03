@@ -1,6 +1,6 @@
 import type { PermissionRole } from "@/domain/entities/permission/Permission"
 import type { User } from "@/domain/entities/User"
-import { isBranchScopedDashboardUser } from "@/lib/dashboardBranchScope"
+import { isBranchScopedDashboardUser } from "@/domain/services/dashboardBranchScope"
 
 export function isBranchScopedStaffPermissionsUser(
   user: Pick<User, "branchType" | "loginType">

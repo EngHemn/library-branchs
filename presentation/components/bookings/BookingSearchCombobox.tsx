@@ -13,12 +13,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
-
-export type BookingComboboxOption = {
-  value: string
-  label: string
-  searchText?: string
-}
+import type { BookingComboboxOption } from "@/presentation/viewmodels/bookings/EditBookingViewModelState"
 
 type BookingSearchComboboxProps = {
   id?: string
@@ -69,8 +64,6 @@ export function BookingSearchCombobox({
         option.label.trim().toLowerCase() === inputValue.trim().toLowerCase()
     )
 
-  // Maps a value id to its display label so Base UI's internal
-  // `stringifyAsLabel` returns the correct label after selection.
   function itemToStringLabel(itemValue: string): string {
     return optionMap.get(itemValue)?.label ?? itemValue
   }
@@ -84,7 +77,6 @@ export function BookingSearchCombobox({
   function handleInputValueChange(nextInput: string, eventDetails?: { reason?: string }): void {
     setInputValue(nextInput)
 
-    // If the user starts typing while something is selected, clear selection.
     if (
       eventDetails?.reason === "input-change" &&
       value &&
@@ -138,8 +130,6 @@ export function BookingSearchCombobox({
                 size="sm"
                 className="w-full"
                 onMouseDown={(event) => {
-                  // Prevent input blur before the click navigation happens,
-                  // otherwise the popup closes on mousedown and the click is lost.
                   event.preventDefault()
                   handleNavigateToCreate()
                 }}

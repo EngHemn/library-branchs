@@ -8,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { getCategoryByName } from "@/lib/categoryLookup"
+import { useEntityLinksViewModel } from "@/presentation/viewmodels/lookup/useEntityLinksViewModel"
 
 type CategoryDetailDialogProps = {
   categoryName: string | null
@@ -23,6 +23,7 @@ export function CategoryDetailDialog({
   open,
   onOpenChange,
 }: CategoryDetailDialogProps) {
+  const { getCategoryByName } = useEntityLinksViewModel()
   const category = categoryName ? getCategoryByName(categoryName) : null
 
   return (

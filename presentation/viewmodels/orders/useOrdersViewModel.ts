@@ -3,8 +3,6 @@
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
-import { findLibraryBookById } from "@/data/shared/libraryBooksStore"
 import type { Order } from "@/domain/entities/order/Order"
 import type { User } from "@/domain/entities/User"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
@@ -14,7 +12,8 @@ import {
   getSubBranchNetworkBranchIds,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import type {
   OrderBranchFilter,
@@ -23,6 +22,9 @@ import type {
   OrdersStatus,
   OrdersViewModelState,
 } from "./OrdersViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
+import type { LookupUseCase } from "@/domain/usecases/lookup/LookupUseCase"
 
 export type { OrderBranchFilter } from "./OrdersViewModelState"
 export type { OrderBranchFilterOption } from "./OrdersViewModelState"
@@ -54,11 +56,6 @@ const defaultFilters: OrdersFilterState = {
   dateTo: null,
 }
 
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
-
 function resolveBranchFilterId(
   branchFilter: OrderBranchFilter,
   userBranchId: string
@@ -70,23 +67,31 @@ function resolveBranchFilterId(
   return branchFilter
 }
 
-function getScopedBranchIds(user: User): string[] {
+function getScopedBranchIds(user: User, branchDirectory: Branch[]): string[] {
   if (user.branchType === "sub") {
-    return getSubBranchNetworkBranchIds(resolveUserBranchId(user))
+    return getSubBranchNetworkBranchIds(
+      resolveUserBranchId(user),
+      branchDirectory
+    )
   }
 
-  return getDashboardBranchScope(user, allDashboardBranches).branchIds
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  ).branchIds
 }
 
 function getSubBranchFilterOptions(
   user: User,
   allBranchesLabel: string,
-  currentBranchLabel: string
+  currentBranchLabel: string,
+  branchDirectory: Branch[]
 ): OrderBranchFilterOption[] {
   const userBranchId = resolveUserBranchId(user)
-  const networkIds = getSubBranchNetworkBranchIds(userBranchId)
+  const networkIds = getSubBranchNetworkBranchIds(userBranchId, branchDirectory)
 
-  const otherBranches = allDashboardBranches
+  const otherBranches = toDashboardBranches(branchDirectory)
     .filter((branch) => networkIds.includes(branch.id) && branch.id !== userBranchId)
     .map((branch) => ({ value: branch.id, label: branch.name }))
     .sort((left, right) => left.label.localeCompare(right.label))
@@ -101,13 +106,19 @@ function getSubBranchFilterOptions(
 function getBranchFilterOptions(
   user: User,
   allBranchesLabel: string,
-  currentBranchLabel: string
+  currentBranchLabel: string,
+  branchDirectory: Branch[]
 ): OrderBranchFilterOption[] {
   if (!isBranchScopedDashboardUser(user)) {
     return []
   }
 
-  return getSubBranchFilterOptions(user, allBranchesLabel, currentBranchLabel)
+  return getSubBranchFilterOptions(
+    user,
+    allBranchesLabel,
+    currentBranchLabel,
+    branchDirectory
+  )
 }
 
 function matchesBranchFilter(
@@ -149,7 +160,10 @@ function matchesDateRange(
   return true
 }
 
-function collectOrderFilterOptions(orders: Order[]): {
+function collectOrderFilterOptions(
+  orders: Order[],
+  lookupUseCase: LookupUseCase
+): {
   categories: string[]
   authors: string[]
   translators: string[]
@@ -160,7 +174,7 @@ function collectOrderFilterOptions(orders: Order[]): {
 
   for (const order of orders) {
     for (const bookId of order.bookIds) {
-      const book = findLibraryBookById(bookId)
+      const book = lookupUseCase.findLibraryBookById(bookId)
       if (!book) continue
       categories.add(book.category)
       authors.add(book.author)
@@ -181,7 +195,8 @@ function orderMatchesBookFilters(
   order: Order,
   categoryFilter: OrdersFilterState["categoryFilter"],
   authorFilter: OrdersFilterState["authorFilter"],
-  translatorFilter: OrdersFilterState["translatorFilter"]
+  translatorFilter: OrdersFilterState["translatorFilter"],
+  lookupUseCase: LookupUseCase
 ): boolean {
   if (
     categoryFilter === "all" &&
@@ -192,7 +207,7 @@ function orderMatchesBookFilters(
   }
 
   return order.bookIds.some((bookId) => {
-    const book = findLibraryBookById(bookId)
+    const book = lookupUseCase.findLibraryBookById(bookId)
     if (!book) return false
 
     if (categoryFilter !== "all" && book.category !== categoryFilter) {
@@ -216,7 +231,8 @@ function filterOrders(
   filters: OrdersFilterState,
   scopedBranchIds: string[],
   userBranchId: string,
-  isSubBranch: boolean
+  isSubBranch: boolean,
+  lookupUseCase: LookupUseCase
 ): Order[] {
   const normalizedSearch = filters.searchQuery.trim().toLowerCase()
 
@@ -255,7 +271,8 @@ function filterOrders(
         order,
         filters.categoryFilter,
         filters.authorFilter,
-        filters.translatorFilter
+        filters.translatorFilter,
+        lookupUseCase
       )
     ) {
       return false
@@ -269,6 +286,8 @@ export function useOrdersViewModel(
   authUseCase: AuthUseCase,
   getOrdersUseCase: GetOrdersUseCase
 ): OrdersViewModel {
+  const lookupUseCase = useLookupUseCase()
+  const branchDirectory = lookupUseCase.getBranches()
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [filters, setFilters] = useState<OrdersFilterState>(defaultFilters)
@@ -335,13 +354,14 @@ export function useOrdersViewModel(
     ? getBranchFilterOptions(
         user,
         t("orders.filters.allBranches"),
-        t("orders.filters.currentBranch")
+        t("orders.filters.currentBranch"),
+        branchDirectory
       )
     : []
-  const scopedBranchIds = user ? getScopedBranchIds(user) : []
+  const scopedBranchIds = user ? getScopedBranchIds(user, branchDirectory) : []
 
   const allOrders = orders ?? []
-  const filterOptions = collectOrderFilterOptions(allOrders)
+  const filterOptions = collectOrderFilterOptions(allOrders, lookupUseCase)
   const filteredOrders =
     user && userBranchId
       ? filterOrders(
@@ -349,7 +369,8 @@ export function useOrdersViewModel(
           filters,
           scopedBranchIds,
           userBranchId,
-          isBranchScopedUser
+          isBranchScopedUser,
+          lookupUseCase
         )
       : []
 

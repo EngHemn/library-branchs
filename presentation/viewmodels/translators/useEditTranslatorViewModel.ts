@@ -16,7 +16,7 @@ import type { EditTranslatorStatus, EditTranslatorViewModelState } from "./EditT
 type EditTranslatorViewModel = {
   state: EditTranslatorViewModelState
   form: ReturnType<
-    typeof useForm<TranslatorFormInput, unknown, TranslatorFormValues>
+    typeof useForm<TranslatorFormInput, undefined, TranslatorFormValues>
   >
   save: (values: TranslatorFormValues) => Promise<void>
 }
@@ -27,7 +27,7 @@ export function useEditTranslatorViewModel(
 ): EditTranslatorViewModel {
   const queryClient = useQueryClient()
 
-  const form = useForm<TranslatorFormInput, unknown, TranslatorFormValues>({
+  const form = useForm<TranslatorFormInput, undefined, TranslatorFormValues>({
     resolver: zodResolver(translatorFormSchema),
     defaultValues: {
       name: "",
@@ -76,9 +76,7 @@ export function useEditTranslatorViewModel(
   async function save(values: TranslatorFormValues): Promise<void> {
     try {
       await mutateAsync(values)
-    } catch {
-      // error captured in mutationError state
-    }
+    } catch {}
   }
 
   const status: EditTranslatorStatus =

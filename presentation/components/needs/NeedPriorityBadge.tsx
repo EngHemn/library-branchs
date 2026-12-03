@@ -23,7 +23,7 @@ export function NeedPriorityBadge({ priority }: NeedPriorityBadgeProps) {
 
   return (
     <Badge variant="secondary" className={priorityStyles[priority]}>
-      {t(`needs.priorities.${priority}` as any)}
+      {t(`needs.priorities.${priority}`)}
     </Badge>
   )
 }

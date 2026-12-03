@@ -27,7 +27,7 @@ export function NeedDetailsTab({ need }: NeedDetailsTabProps) {
   return (
     <dl className="space-y-4">
       <DetailRow label={t("needs.detailsTab.name")} value={need.name} />
-      <DetailRow label={t("needs.detailsTab.category")} value={t(`needs.categories.${need.category}` as any)} />
+      <DetailRow label={t("needs.detailsTab.category")} value={t(`needs.categories.${need.category}`)} />
       <DetailRow
         label={t("needs.detailsTab.description")}
         value={need.description || "—"}

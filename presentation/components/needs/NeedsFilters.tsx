@@ -24,15 +24,8 @@ import {
 import { NEED_CATEGORIES } from "@/domain/entities/need/NeedCategory"
 import { NEED_PRIORITIES } from "@/domain/entities/need/NeedPriority"
 import { NEED_STATUSES } from "@/domain/entities/need/NeedStatus"
-import type { NeedCategory } from "@/domain/entities/need/NeedCategory"
-import type { NeedPriority } from "@/domain/entities/need/NeedPriority"
-import type { NeedStatus } from "@/domain/entities/need/NeedStatus"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
-
-export type NeedCategoryFilter = "all" | NeedCategory
-export type NeedPriorityFilter = "all" | NeedPriority
-export type NeedStatusFilter = "all" | NeedStatus
-export type NeedBranchFilter = "all" | string
+import type { NeedCategoryFilter, NeedPriorityFilter, NeedStatusFilter, NeedBranchFilter } from "@/presentation/viewmodels/needs/NeedsViewModelState"
 
 type NeedsFiltersProps = {
   searchQuery: string
@@ -125,7 +118,7 @@ export function NeedsFilters({
       chips.push({
         key: `category-${categoryFilter}`,
         label: t("needs.filters.filterChipCategory", {
-          label: t(`needs.categories.${categoryFilter}` as any),
+          label: t(`needs.categories.${categoryFilter}`),
         }),
         onRemove: () => onCategoryFilterChange("all"),
       })
@@ -143,7 +136,7 @@ export function NeedsFilters({
       chips.push({
         key: `priority-${priorityFilter}`,
         label: t("needs.filters.filterChipPriority", {
-          label: t(`needs.priorities.${priorityFilter}` as any),
+          label: t(`needs.priorities.${priorityFilter}`),
         }),
         onRemove: () => onPriorityFilterChange("all"),
       })
@@ -153,7 +146,7 @@ export function NeedsFilters({
       chips.push({
         key: `status-${statusFilter}`,
         label: t("needs.filters.filterChipStatus", {
-          label: t(`needs.statuses.${statusFilter}` as any),
+          label: t(`needs.statuses.${statusFilter}`),
         }),
         onRemove: () => onStatusFilterChange("all"),
       })
@@ -306,7 +299,7 @@ export function NeedsFilters({
                     <SelectItem value="all">{t("needs.filters.allCategories")}</SelectItem>
                     {NEED_CATEGORIES.map((category) => (
                       <SelectItem key={category} value={category}>
-                        {t(`needs.categories.${category}` as any)}
+                        {t(`needs.categories.${category}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -354,7 +347,7 @@ export function NeedsFilters({
                     <SelectItem value="all">{t("needs.filters.allPriorities")}</SelectItem>
                     {NEED_PRIORITIES.map((priority) => (
                       <SelectItem key={priority} value={priority}>
-                        {t(`needs.priorities.${priority}` as any)}
+                        {t(`needs.priorities.${priority}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -376,7 +369,7 @@ export function NeedsFilters({
                     <SelectItem value="all">{t("needs.filters.allStatuses")}</SelectItem>
                     {NEED_STATUSES.map((status) => (
                       <SelectItem key={status} value={status}>
-                        {t(`needs.statuses.${status}` as any)}
+                        {t(`needs.statuses.${status}`)}
                       </SelectItem>
                     ))}
                   </SelectContent>

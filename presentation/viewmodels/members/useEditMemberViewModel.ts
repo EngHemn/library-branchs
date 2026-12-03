@@ -17,7 +17,7 @@ import type { EditMemberStatus, EditMemberViewModelState } from "./EditMemberVie
 
 type EditMemberViewModel = {
   state: EditMemberViewModelState
-  form: ReturnType<typeof useForm<MemberFormInput, unknown, MemberFormValues>>
+  form: ReturnType<typeof useForm<MemberFormInput, undefined, MemberFormValues>>
   save: (values: MemberFormValues) => Promise<void>
 }
 
@@ -44,7 +44,7 @@ export function useEditMemberViewModel(
 ): EditMemberViewModel {
   const queryClient = useQueryClient()
 
-  const form = useForm<MemberFormInput, unknown, MemberFormValues>({
+  const form = useForm<MemberFormInput, undefined, MemberFormValues>({
     resolver: zodResolver(memberFormSchema),
     defaultValues: {
       memberName: "",

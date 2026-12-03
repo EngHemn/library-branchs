@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import {
   AlertTriangleIcon,
@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent } from "@/components/ui/tabs"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { GetDashboardSummaryUseCase } from "@/domain/usecases/dashboard/GetDashboardSummaryUseCase"
 import { DashboardActivityFeed } from "@/presentation/components/dashboard/DashboardActivityFeed"
@@ -34,6 +34,7 @@ import { DashboardRecentMembersTable } from "@/presentation/components/dashboard
 import { DashboardRecentSalesTable } from "@/presentation/components/dashboard/DashboardRecentSalesTable"
 import { DashboardStaffCharts } from "@/presentation/components/dashboard/DashboardStaffCharts"
 import { DashboardStaffTable } from "@/presentation/components/dashboard/DashboardStaffTable"
+import { ResponsiveTabsBar } from "@/presentation/components/shared/ResponsiveTabsBar"
 import { useDashboardBreadcrumbs } from "@/presentation/hooks/useDashboardBreadcrumbs"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import { useDashboardViewModel } from "@/presentation/viewmodels/dashboard/useDashboardViewModel"
@@ -101,6 +102,7 @@ export function DashboardScreen({
   const { t } = useTranslation()
   const viewModel = useDashboardViewModel(authUseCase, getDashboardSummaryUseCase)
   const { state } = viewModel
+  const [activeTab, setActiveTab] = useState("overview")
 
   useEffect(() => {
     if (state.isUnauthenticated) {
@@ -139,7 +141,7 @@ export function DashboardScreen({
       ) : null}
 
       {state.isReady && user && summary ? (
-        <div className="flex flex-1 flex-col gap-5 p-4 pt-0 md:p-6 md:pt-0">
+        <div className="flex min-w-0 flex-1 flex-col gap-5 p-4 pt-0 md:p-6 md:pt-0">
           <section className="flex flex-col gap-2 pt-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h1 className="text-2xl font-bold tracking-tight">{t("dashboard.title")}</h1>
@@ -170,50 +172,43 @@ export function DashboardScreen({
             onDateToChange={viewModel.setDateTo}
           />
 
-          <Tabs defaultValue="overview">
-            <TabsList className="h-auto flex-wrap gap-1">
-              <TabsTrigger value="overview">{t("dashboard.tabs.overview")}</TabsTrigger>
-              <TabsTrigger value="bookings">
-                {t("dashboard.tabs.bookings")}
-                {state.filteredBookings.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                    {state.filteredBookings.length}
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="books">
-                {t("dashboard.tabs.books")}
-                {state.filteredBooks.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                    {state.filteredBooks.length}
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="members">
-                {t("dashboard.tabs.members")}
-                {state.filteredMembers.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                    {state.filteredMembers.length}
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="sales">
-                {t("dashboard.tabs.sales")}
-                {state.filteredSales.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                    {state.filteredSales.length}
-                  </span>
-                )}
-              </TabsTrigger>
-              <TabsTrigger value="staff">
-                {t("dashboard.tabs.staff")}
-                {state.filteredStaff.length > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                    {state.filteredStaff.length}
-                  </span>
-                )}
-              </TabsTrigger>
-            </TabsList>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="min-w-0">
+            <ResponsiveTabsBar
+              value={activeTab}
+              onValueChange={setActiveTab}
+              moreLabel={t("dashboard.tabs.more")}
+              tabs={[
+              {
+                value: "overview",
+                label: t("dashboard.tabs.overview"),
+              },
+              {
+                value: "bookings",
+                label: t("dashboard.tabs.bookings"),
+                count: state.filteredBookings.length,
+              },
+              {
+                value: "books",
+                label: t("dashboard.tabs.books"),
+                count: state.filteredBooks.length,
+              },
+              {
+                value: "members",
+                label: t("dashboard.tabs.members"),
+                count: state.filteredMembers.length,
+              },
+              {
+                value: "sales",
+                label: t("dashboard.tabs.sales"),
+                count: state.filteredSales.length,
+              },
+              {
+                value: "staff",
+                label: t("dashboard.tabs.staff"),
+                count: state.filteredStaff.length,
+              },
+              ]}
+            />
 
             <TabsContent value="overview" className="mt-5 flex flex-col gap-5">
               <DashboardMetricsGrid metrics={summary.metrics} />

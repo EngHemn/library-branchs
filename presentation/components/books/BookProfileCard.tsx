@@ -12,9 +12,8 @@ import {
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import type { BookDetail } from "@/domain/entities/book/BookDetail"
-import { getAuthorViewHref } from "@/lib/authorLink"
-import { getTranslatorViewHref } from "@/lib/translatorLink"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import { useEntityLinksViewModel } from "@/presentation/viewmodels/lookup/useEntityLinksViewModel"
 
 type BookProfileCardProps = {
   book: BookDetail
@@ -52,6 +51,7 @@ function ProfileValue({ value, href }: { value: string; href?: string | null }) 
 
 export function BookProfileCard({ book }: BookProfileCardProps) {
   const { t } = useTranslation()
+  const { getAuthorHref, getTranslatorHref } = useEntityLinksViewModel()
 
   const rows: ProfileRow[] = [
     { label: t("books.profile.id"), value: book.id },
@@ -59,12 +59,12 @@ export function BookProfileCard({ book }: BookProfileCardProps) {
     {
       label: t("books.profile.author"),
       value: book.author,
-      href: getAuthorViewHref(book.author),
+      href: getAuthorHref(book.author),
     },
     {
       label: t("books.profile.translator"),
       value: book.translator ?? "—",
-      href: book.translator ? getTranslatorViewHref(book.translator) : null,
+      href: book.translator ? getTranslatorHref(book.translator) : null,
     },
     { label: t("books.profile.category"), value: book.category },
     {

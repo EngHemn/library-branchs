@@ -24,6 +24,10 @@ import {
   translateNotificationTitle,
   translateNotificationMessage,
 } from "@/presentation/i18n/translateNotification"
+import type { TranslateParams } from "@/domain/i18n/TranslationKey"
+import type { TranslationKey } from "@/presentation/i18n/messages"
+
+type TranslateFn = (key: TranslationKey, params?: TranslateParams) => string
 
 type NotificationsScreenProps = {
   notificationsUseCase: NotificationsUseCase
@@ -54,7 +58,7 @@ function NotificationRow({
 }: {
   notification: Notification
   onMarkRead: (id: string) => void
-  t: any
+  t: TranslateFn
 }) {
   const displayTitle = translateNotificationTitle(notification.title, t)
   const displayMessage = translateNotificationMessage(notification.message, t)
@@ -83,7 +87,7 @@ function NotificationRow({
               ? t("notifications.priorities.low")
               : notification.type === "warning"
                 ? t("notifications.priorities.critical")
-                : t("bookingStatus.returned")}
+                : t("dashboard.bookingStatus.returned")}
           </Badge>
         </div>
         <p className="text-sm text-muted-foreground">{displayMessage}</p>
@@ -115,7 +119,7 @@ function NotificationList({
   notifications: Notification[]
   emptyMessage: string
   onMarkRead: (id: string) => void
-  t: any
+  t: TranslateFn
 }) {
   if (notifications.length === 0) {
     return (
@@ -135,7 +139,7 @@ function NotificationList({
   ))
 }
 
-function LoadingNotificationsScreen({ t }: { t: any }) {
+function LoadingNotificationsScreen({ t }: { t: TranslateFn }) {
   return (
     <div className="flex flex-1 flex-col gap-5 p-4 pt-0 md:p-6 md:pt-0">
       <div className="space-y-2 pt-4">

@@ -13,10 +13,11 @@ import {
   getDefaultShelfBranchId,
   getShelfBranchFormOptions,
   getShelfDashboardBranchScope,
-} from "@/lib/shelfBranchScope"
+} from "@/domain/services/shelfBranchScope"
 import { formatShelfLocationParts } from "@/lib/shelfLocationDisplay"
-import type { ShelfBranchFilter } from "@/presentation/components/shelves/ShelvesFilters"
+import type { ShelfBranchFilter } from "@/presentation/viewmodels/shelves/ShelvesViewModelState"
 import type { AsyncStatus, ShelvesViewModelState } from "./ShelvesViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type ShelvesViewModel = {
   state: ShelvesViewModelState
@@ -65,6 +66,7 @@ export function useShelvesViewModel(
   authUseCase: AuthUseCase,
   shelfManagementUseCase: ShelfManagementUseCase
 ): ShelvesViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState("")
   const [branchFilter, setBranchFilter] = useState<ShelfBranchFilter>("all")
@@ -124,7 +126,7 @@ export function useShelvesViewModel(
 
   const allShelves = shelvesQuery.data ?? []
   const scopedShelves = user
-    ? filterShelvesByBranchScope(allShelves, user)
+    ? filterShelvesByBranchScope(allShelves, user, branchDirectory)
     : []
   const filteredShelves = filterShelves(
     scopedShelves,
@@ -135,8 +137,12 @@ export function useShelvesViewModel(
   )
   const summary = buildScopedShelfSummary(scopedShelves)
 
-  const branchScope = user ? getShelfDashboardBranchScope(user) : null
-  const branchOptions = user ? getShelfBranchFormOptions(user) : []
+  const branchScope = user
+    ? getShelfDashboardBranchScope(user, branchDirectory)
+    : null
+  const branchOptions = user
+    ? getShelfBranchFormOptions(user, branchDirectory)
+    : []
   const showBranchFilter = branchScope?.showBranchFilter ?? false
   const showBranchColumn = showBranchFilter && branchFilter === "all"
 
@@ -163,9 +169,7 @@ export function useShelvesViewModel(
     setDeleteShelfError(null)
     try {
       await deleteMutation.mutateAsync(deleteShelfDialog.shelfId)
-    } catch {
-      // handled in onError
-    }
+    } catch {}
   }
 
   async function reload(): Promise<void> {

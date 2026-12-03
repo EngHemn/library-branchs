@@ -10,7 +10,7 @@ import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { BranchManagementUseCase } from "@/domain/usecases/branch/BranchManagementUseCase"
 import type { StaffManagementUseCase } from "@/domain/usecases/staff/StaffManagementUseCase"
 import { isBranchScopedStaffPermissionsUser } from "@/domain/services/staffPermissionsScope"
-import { resolveUserBranchId } from "@/lib/dashboardBranchScope"
+import { resolveUserBranchId } from "@/domain/services/dashboardBranchScope"
 import {
   type CreateStaffFormErrors,
   getCreateStaffFieldErrors,

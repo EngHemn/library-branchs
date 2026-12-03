@@ -4,13 +4,15 @@ import { useEffect, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { format, subDays, startOfYear } from "date-fns"
 
-import { fakeBranches } from "@/data/fake/fakeBranches"
+import type {
+  RankDirection,
+  RankedReportTable,
+} from "@/domain/entities/reports/RankedReportTable"
 import type {
   ReportCategory,
   ReportChart,
   ReportKpi,
   ReportPeriod,
-  ReportsBundle,
   ReportsQuery,
   ReportTable,
 } from "@/domain/entities/reports/Reports"
@@ -19,19 +21,28 @@ import type { User } from "@/domain/entities/User"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { GetReportsUseCase } from "@/domain/usecases/reports/GetReportsUseCase"
 import {
+  getRankExtremes,
+  sortRankedReportTable,
+  toggleRankDirection,
+} from "@/domain/services/reports/rankReportTable"
+import {
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
   type DashboardBranchScope,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 import type { TranslationKey } from "@/presentation/i18n/messages"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 import type {
   AsyncStatus,
+  RankedReportTableState,
   ReportBranchFilter,
   ReportBranchFilterOption,
   ReportsViewModelState,
 } from "./ReportsViewModelState"
+import type { Branch } from "@/domain/entities/branch/Branch"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 export type ReportsViewModel = {
   state: ReportsViewModelState
@@ -40,13 +51,9 @@ export type ReportsViewModel = {
   setDateFrom: (dateFrom: string) => void
   setDateTo: (dateTo: string) => void
   setCategory: (category: ReportCategory) => void
+  toggleRankDirection: (tableId: string) => void
   reload: () => void
 }
-
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
 
 function getDateRangeForPeriod(period: ReportPeriod): { dateFrom: string; dateTo: string } {
   const to = new Date()
@@ -81,6 +88,31 @@ function filterTables(tables: ReportTable[], category: ReportCategory): ReportTa
   return tables.filter((table) => table.category === "overview")
 }
 
+function toRankedTableStates(
+  tables: RankedReportTable[],
+  directions: Record<string, RankDirection>
+): RankedReportTableState[] {
+  return tables.map((table) => {
+    const direction = directions[table.id] ?? "desc"
+    return {
+      table: sortRankedReportTable(table, direction),
+      direction,
+      extremes: getRankExtremes(table),
+    }
+  })
+}
+
+function resolveScopeBranchIds(
+  branchId: ReportBranchFilter,
+  effectiveBranchId: string,
+  isSingleBranchScoped: boolean,
+  scope: DashboardBranchScope | null
+): string[] | null {
+  if (!scope) return null
+  if (isSingleBranchScoped || branchId !== "all") return [effectiveBranchId]
+  return scope.branchIds
+}
+
 function resolveBranchFilterId(
   branchFilter: ReportBranchFilter,
   userBranchId: string
@@ -90,14 +122,19 @@ function resolveBranchFilterId(
 
 function getBranchFilterOptions(
   user: User,
-  t: (key: TranslationKey) => string
+  t: (key: TranslationKey) => string,
+  branchDirectory: Branch[]
 ): ReportBranchFilterOption[] {
   if (isBranchScopedDashboardUser(user)) {
     return []
   }
 
   const userBranchId = resolveUserBranchId(user)
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   const otherBranches = branchScope.branches
     .filter((branch) => branch.id !== userBranchId)
@@ -143,14 +180,16 @@ export function useReportsViewModel(
   authUseCase: AuthUseCase,
   getReportsUseCase: GetReportsUseCase
 ): ReportsViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const { t } = useTranslation()
-  const initialRange = getDateRangeForPeriod("30d")
+  const initialRange = getDateRangeForPeriod("ytd")
 
-  const [period, setPeriodState] = useState<ReportPeriod>("30d")
+  const [period, setPeriodState] = useState<ReportPeriod>("ytd")
   const [branchId, setBranchIdState] = useState<ReportBranchFilter>("current")
   const [dateFrom, setDateFrom] = useState(initialRange.dateFrom)
   const [dateTo, setDateTo] = useState(initialRange.dateTo)
   const [category, setCategory] = useState<ReportCategory>("overview")
+  const [rankDirections, setRankDirections] = useState<Record<string, RankDirection>>({})
 
   const userQuery = useQuery({
     queryKey: ["currentUser"],
@@ -164,9 +203,17 @@ export function useReportsViewModel(
   const user = userQuery.data ?? null
   const userBranchId = user ? resolveUserBranchId(user) : ""
   const isSingleBranchScoped = user ? isBranchScopedDashboardUser(user) : false
-  const branchScope = user ? getDashboardBranchScope(user, allDashboardBranches) : null
+  const branchScope = user
+    ? getDashboardBranchScope(
+        user,
+        toDashboardBranches(branchDirectory),
+        branchDirectory
+      )
+    : null
   const showBranchFilter = !isSingleBranchScoped
-  const branchFilterOptions = user ? getBranchFilterOptions(user, t) : []
+  const branchFilterOptions = user
+    ? getBranchFilterOptions(user, t, branchDirectory)
+    : []
 
   useEffect(() => {
     if (!user || !branchScope) return
@@ -187,7 +234,20 @@ export function useReportsViewModel(
       ? "all"
       : branchId
 
-  const query: ReportsQuery = { period, branchId: effectiveBranchId, dateFrom, dateTo }
+  const scopeBranchIds = resolveScopeBranchIds(
+    branchId,
+    effectiveBranchId,
+    isSingleBranchScoped,
+    branchScope
+  )
+
+  const query: ReportsQuery = {
+    period,
+    branchId: effectiveBranchId,
+    dateFrom,
+    dateTo,
+    scopeBranchIds,
+  }
 
   const { data: reports, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: ["reports", query, user?.branchType, userBranchId],
@@ -219,6 +279,13 @@ export function useReportsViewModel(
     setBranchIdState(nextBranchId)
   }
 
+  function toggleTableRankDirection(tableId: string): void {
+    setRankDirections((current) => ({
+      ...current,
+      [tableId]: toggleRankDirection(current[tableId] ?? "desc"),
+    }))
+  }
+
   function reload(): void {
     void refetch()
   }
@@ -248,7 +315,17 @@ export function useReportsViewModel(
     kpis,
     charts,
     tables,
+    rankedTables: reports ? toRankedTableStates(reports.rankedTables, rankDirections) : [],
   }
 
-  return { state, setPeriod, setBranchId, setDateFrom, setDateTo, setCategory, reload }
+  return {
+    state,
+    setPeriod,
+    setBranchId,
+    setDateFrom,
+    setDateTo,
+    setCategory,
+    toggleRankDirection: toggleTableRankDirection,
+    reload,
+  }
 }

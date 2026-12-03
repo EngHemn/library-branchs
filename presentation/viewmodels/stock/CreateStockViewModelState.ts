@@ -1,6 +1,11 @@
 "use client"
 
-import type { StockBookOption } from "@/presentation/components/stock/StockBookSearchCombobox"
+export type StockBookOption = {
+  id: string
+  title: string
+  isbn: string
+  author: string
+}
 
 export type CreateStockStatus = "idle" | "loading" | "ready" | "saving" | "saved" | "error"
 

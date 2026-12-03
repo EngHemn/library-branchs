@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import {
   hasValidMapCoordinates,
   normalizeCoordinate,
-} from "@/presentation/components/orders/orderDisplay"
+} from "@/presentation/helpers/orderDisplay"
 
 type OrderLocationMapProps = {
   latitude: number | null | undefined

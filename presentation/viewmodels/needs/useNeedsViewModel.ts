@@ -6,19 +6,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { NeedListItem } from "@/domain/entities/need/Need"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { NeedManagementUseCase } from "@/domain/usecases/needs/NeedManagementUseCase"
-import { isBranchScopedDashboardUser } from "@/lib/dashboardBranchScope"
+import { isBranchScopedDashboardUser } from "@/domain/services/dashboardBranchScope"
 import {
   buildScopedNeedSummary,
   filterNeedsByBranchScope,
   getNeedBranchFormOptions,
-} from "@/lib/needBranchScope"
-import type {
-  NeedBranchFilter,
-  NeedCategoryFilter,
-  NeedPriorityFilter,
-  NeedStatusFilter,
-} from "@/presentation/components/needs/NeedsFilters"
+} from "@/domain/services/needBranchScope"
+import type { NeedBranchFilter, NeedCategoryFilter, NeedPriorityFilter, NeedStatusFilter } from "@/presentation/viewmodels/needs/NeedsViewModelState"
 import type { AsyncStatus, NeedsViewModelState } from "./NeedsViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 type NeedsViewModel = {
   state: NeedsViewModelState
@@ -80,6 +76,7 @@ export function useNeedsViewModel(
   authUseCase: AuthUseCase,
   needManagementUseCase: NeedManagementUseCase
 ): NeedsViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
   const queryClient = useQueryClient()
   const [searchQuery, setSearchQuery] = useState("")
   const [categoryFilter, setCategoryFilter] = useState<NeedCategoryFilter>("all")
@@ -174,7 +171,9 @@ export function useNeedsViewModel(
   const user = userQuery.data ?? null
   const allNeeds = needsQuery.data ?? []
   const scopedNeeds =
-    user !== null ? filterNeedsByBranchScope(allNeeds, user) : []
+    user !== null
+      ? filterNeedsByBranchScope(allNeeds, user, branchDirectory)
+      : []
   const summary =
     user !== null ? buildScopedNeedSummary(scopedNeeds) : null
 
@@ -210,8 +209,7 @@ export function useNeedsViewModel(
   return {
     state: {
       needsStatus,
-      needsError:
-        needsQuery.error?.message ?? userQuery.error?.message ?? null,
+      needsError: needsQuery.error?.message ?? userQuery.error?.message ?? null,
       summary,
       summaryStatus,
       searchQuery,
@@ -222,7 +220,9 @@ export function useNeedsViewModel(
       dateFrom,
       dateTo,
       filteredNeeds,
-      branchOptions: user ? getNeedBranchFormOptions(user) : [],
+      branchOptions: user
+        ? getNeedBranchFormOptions(user, branchDirectory)
+        : [],
       showBranchFilter: !isBranchScopedUser,
       deleteNeedDialog,
       rejectNeedDialog,

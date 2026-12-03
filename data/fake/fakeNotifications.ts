@@ -86,7 +86,6 @@ export function dispatchFakeNotification(
   notificationStore = [notification, ...notificationStore]
 
   if (input.sendEmail !== false) {
-    // Simulated email dispatch for demo purposes.
     console.info(`[Email Notification] ${input.title}: ${input.message}`)
   }
 

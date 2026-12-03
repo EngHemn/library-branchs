@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 
-import { getBranchAdminStaffHref } from "@/lib/branchAdminLink"
+import { useEntityLinksViewModel } from "@/presentation/viewmodels/lookup/useEntityLinksViewModel"
 
 type BranchAdminLinkProps = {
   branchId: string
@@ -15,7 +15,8 @@ export function BranchAdminLink({
   adminName,
   className,
 }: BranchAdminLinkProps) {
-  const href = getBranchAdminStaffHref(branchId, adminName)
+  const { getBranchAdminHref } = useEntityLinksViewModel()
+  const href = getBranchAdminHref(branchId, adminName)
 
   if (!href) {
     return <span className={className}>{adminName}</span>

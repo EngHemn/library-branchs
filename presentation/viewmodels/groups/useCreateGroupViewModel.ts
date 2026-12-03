@@ -30,9 +30,9 @@ import {
 
   getGroupBranchFormOptions,
 
-} from "@/lib/groupBranchScope"
+} from "@/domain/services/groupBranchScope"
 
-import { isBranchScopedDashboardUser } from "@/lib/dashboardBranchScope"
+import { isBranchScopedDashboardUser } from "@/domain/services/dashboardBranchScope"
 
 import type {
 
@@ -41,6 +41,7 @@ import type {
   CreateGroupViewModelState,
 
 } from "./CreateGroupViewModelState"
+import { useLookupUseCase } from "@/presentation/hooks/useLookup"
 
 
 
@@ -63,6 +64,7 @@ export function useCreateGroupViewModel(
   groupManagementUseCase: GroupManagementUseCase
 
 ): CreateGroupViewModel {
+  const branchDirectory = useLookupUseCase().getBranches()
 
   const [error, setError] = useState<string | null>(null)
 
@@ -184,7 +186,9 @@ export function useCreateGroupViewModel(
 
   const defaultBranchId = user ? getDefaultGroupBranchId(user) : ""
 
-  const branchOptions = user ? getGroupBranchFormOptions(user) : []
+  const branchOptions = user
+    ? getGroupBranchFormOptions(user, branchDirectory)
+    : []
 
 
 

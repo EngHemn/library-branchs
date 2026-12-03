@@ -1,6 +1,10 @@
 "use client"
 
-import type { BillBookOption, BillBranchOption } from "@/domain/repositories/BillManagementRepository"
+import type {
+  BillBookOption,
+  BillBranchOption,
+  BillCompanyOption,
+} from "@/domain/repositories/BillManagementRepository"
 import type { GetBillsUseCase } from "@/domain/usecases/bills/GetBillsUseCase"
 
 export type EditBillStatus =
@@ -14,6 +18,7 @@ export type EditBillStatus =
 export type EditBillViewModelState = {
   status: EditBillStatus
   branchOptions: BillBranchOption[]
+  companyOptions: BillCompanyOption[]
   bookOptions: BillBookOption[]
   showBranchField: boolean
   error: string | null

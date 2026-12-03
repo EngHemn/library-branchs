@@ -12,9 +12,9 @@ import {
   getCreateBranchFieldErrors,
   validateCreateBranchForm,
 } from "@/domain/validators/branch/validateCreateBranchForm"
-import { readStoredSessionUser } from "@/lib/authSession"
 import { generatePassword } from "@/lib/generatePassword"
 import type { CreateBranchFormState, CreateBranchStatus, CreateBranchViewModelState } from "./CreateBranchViewModelState"
+import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 
 type CreateBranchViewModel = {
   state: CreateBranchViewModelState
@@ -68,6 +68,7 @@ function formToCreateInput(
 }
 
 export function useCreateBranchViewModel(
+  authUseCase: AuthUseCase,
   branchManagementUseCase: BranchManagementUseCase
 ): CreateBranchViewModel {
   const [form, setForm] = useState<CreateBranchFormState>(emptyForm)
@@ -83,10 +84,14 @@ export function useCreateBranchViewModel(
     queryKey: ["createBranchPrerequisites"],
     enabled: mounted,
     queryFn: async () => {
-      const user = readStoredSessionUser()
-      const branchesResult = await branchManagementUseCase.getBranches()
+      const [userResult, branchesResult] = await Promise.all([
+        authUseCase.getCurrentUser(),
+        branchManagementUseCase.getBranches(),
+      ])
 
       if (!branchesResult.success) throw new Error(branchesResult.error)
+
+      const user = userResult.success ? userResult.data : null
 
       const parentBranchName = resolveCreateBranchParentBranchName(
         user,

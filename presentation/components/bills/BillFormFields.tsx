@@ -22,16 +22,21 @@ import { ImageUpload } from "@/components/ui/image-upload"
 import type {
   BillBookOption,
   BillBranchOption,
+  BillCompanyOption,
 } from "@/domain/repositories/BillManagementRepository"
 import type { BillFormValues } from "@/domain/schemas/billFormSchema"
 import { BillBooksSelector } from "@/presentation/components/bills/BillBooksSelector"
+import { BillCompanyCombobox } from "@/presentation/components/bills/BillCompanyCombobox"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 
 type BillFormFieldsProps = {
   form: UseFormReturn<BillFormValues>
   branchOptions: BillBranchOption[]
+  companyOptions: BillCompanyOption[]
   bookOptions: BillBookOption[]
   createBookHref: string
+  onCompanySelect: (companyId: string) => void
+  onCreateCompany: (name: string) => void
   showBranchField?: boolean
   disabled: boolean
   onSubmit: (values: BillFormValues) => void
@@ -41,8 +46,11 @@ type BillFormFieldsProps = {
 export function BillFormFields({
   form,
   branchOptions,
+  companyOptions,
   bookOptions,
   createBookHref,
+  onCompanySelect,
+  onCreateCompany,
   showBranchField = true,
   disabled,
   onSubmit,
@@ -87,15 +95,20 @@ export function BillFormFields({
 
           <FormField
             control={form.control}
-            name="companyName"
+            name="companyId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("bills.form.companyName")}</FormLabel>
+                <FormLabel>{t("bills.form.company")}</FormLabel>
                 <FormControl>
-                  <Input
-                    placeholder={t("bills.form.companyNamePlaceholder")}
+                  <BillCompanyCombobox
+                    companies={companyOptions}
+                    value={field.value}
                     disabled={disabled}
-                    {...field}
+                    onChange={(companyId) => {
+                      field.onChange(companyId)
+                      if (companyId) onCompanySelect(companyId)
+                    }}
+                    onCreateCompany={onCreateCompany}
                   />
                 </FormControl>
                 <FormMessage />

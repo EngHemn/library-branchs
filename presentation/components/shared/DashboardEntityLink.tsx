@@ -2,10 +2,9 @@
 
 import Link from "next/link"
 
-import { getAuthorViewHref } from "@/lib/authorLink"
 import { getBranchViewHref } from "@/lib/branchLink"
 import { getGroupViewHref } from "@/lib/groupLink"
-import { getTranslatorViewHref } from "@/lib/translatorLink"
+import { useEntityLinksViewModel } from "@/presentation/viewmodels/lookup/useEntityLinksViewModel"
 
 const defaultLinkClassName =
   "font-medium text-primary underline-offset-4 hover:underline"
@@ -126,8 +125,10 @@ type AuthorLinkProps = {
 }
 
 export function AuthorLink({ name, className }: AuthorLinkProps) {
+  const { getAuthorHref } = useEntityLinksViewModel()
+
   return (
-    <OptionalEntityLink href={getAuthorViewHref(name)} className={className}>
+    <OptionalEntityLink href={getAuthorHref(name)} className={className}>
       {name}
     </OptionalEntityLink>
   )
@@ -139,12 +140,14 @@ type TranslatorLinkProps = {
 }
 
 export function TranslatorLink({ name, className }: TranslatorLinkProps) {
+  const { getTranslatorHref } = useEntityLinksViewModel()
+
   if (!name) {
     return <span className="text-muted-foreground">—</span>
   }
 
   return (
-    <OptionalEntityLink href={getTranslatorViewHref(name)} className={className}>
+    <OptionalEntityLink href={getTranslatorHref(name)} className={className}>
       {name}
     </OptionalEntityLink>
   )

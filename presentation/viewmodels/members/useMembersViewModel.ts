@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Member } from "@/domain/entities/member/Member"
 import type { AuthUseCase } from "@/domain/usecases/auth/AuthUseCase"
 import type { MemberManagementUseCase } from "@/domain/usecases/members/MemberManagementUseCase"
-import { isBranchScopedDashboardUser } from "@/lib/dashboardBranchScope"
+import { isBranchScopedDashboardUser } from "@/domain/services/dashboardBranchScope"
 import type {
   MemberBranchFilter,
   MemberFilterState,

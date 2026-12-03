@@ -1,6 +1,11 @@
 "use client"
 
 import type {
+  RankDirection,
+  RankedReportTable,
+  RankExtremes,
+} from "@/domain/entities/reports/RankedReportTable"
+import type {
   ReportBranchOption,
   ReportCategory,
   ReportChart,
@@ -17,6 +22,12 @@ export type ReportBranchFilter = "all" | "current" | string
 export type ReportBranchFilterOption = {
   value: ReportBranchFilter
   label: string
+}
+
+export type RankedReportTableState = {
+  table: RankedReportTable
+  direction: RankDirection
+  extremes: RankExtremes | null
 }
 
 export type ReportsViewModelState = {
@@ -36,4 +47,5 @@ export type ReportsViewModelState = {
   kpis: ReportKpi[]
   charts: ReportChart[]
   tables: ReportTable[]
+  rankedTables: RankedReportTableState[]
 }

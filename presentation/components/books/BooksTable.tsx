@@ -22,10 +22,10 @@ import {
   type DataTableColumn,
 } from "@/components/ui/data-table"
 import type { Book } from "@/domain/entities/book/Book"
-import { getAuthorViewHref } from "@/lib/authorLink"
 import { BookActionButton } from "@/presentation/components/books/BookActionButton"
 import { BookLocationCell } from "@/presentation/components/books/BookLocationCell"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
+import { useEntityLinksViewModel } from "@/presentation/viewmodels/lookup/useEntityLinksViewModel"
 
 function PersonNameButton({
   name,
@@ -84,6 +84,7 @@ export function BooksTable({
   onEdit,
   onDelete,
 }: BooksTableProps) {
+  const { getAuthorHref } = useEntityLinksViewModel()
   const router = useRouter()
   const { t } = useTranslation()
 
@@ -127,7 +128,7 @@ export function BooksTable({
       cell: (book) => (
         <PersonNameButton
           name={book.author}
-          href={getAuthorViewHref(book.author)}
+          href={getAuthorHref(book.author)}
           onNavigate={navigateTo}
         />
       ),

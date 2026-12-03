@@ -16,14 +16,21 @@ export type BillBookOption = {
   stock: number
 }
 
+export type BillCompanyOption = {
+  id: string
+  name: string
+  phoneNumber: string
+}
+
 export type BillFormOptions = {
   branches: BillBranchOption[]
+  companies: BillCompanyOption[]
   books: BillBookOption[]
 }
 
 export type CreateBillInput = {
   branchId: string
-  companyName: string
+  companyId: string
   billDate: string
   phoneNumber: string
   price: number

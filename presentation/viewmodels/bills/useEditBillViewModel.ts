@@ -1,11 +1,10 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import type { BillBookOption, BillBranchOption } from "@/domain/repositories/BillManagementRepository"
 import {
   billFormSchema,
   type BillFormValues,
@@ -15,28 +14,31 @@ import type { GetBillsUseCase } from "@/domain/usecases/bills/GetBillsUseCase"
 import {
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
-import { toBillDateInputValue } from "@/presentation/components/bills/billDisplay"
+} from "@/domain/services/dashboardBranchScope"
+import { toBillDateInputValue } from "@/presentation/helpers/billDisplay"
 import type { EditBillStatus, EditBillViewModelState } from "./EditBillViewModelState"
 
 type EditBillViewModel = {
   state: EditBillViewModelState
   form: ReturnType<typeof useForm<BillFormValues>>
   save: (values: BillFormValues) => Promise<void>
+  selectCompany: (companyId: string) => void
 }
 
 export function useEditBillViewModel(
   billId: string,
   authUseCase: AuthUseCase,
-  getBillsUseCase: GetBillsUseCase
+  getBillsUseCase: GetBillsUseCase,
+  initialCompanyId: string | null = null
 ): EditBillViewModel {
   const queryClient = useQueryClient()
+  const appliedInitialCompanyRef = useRef(false)
 
   const form = useForm<BillFormValues>({
     resolver: zodResolver(billFormSchema),
     defaultValues: {
       branchId: "",
-      companyName: "",
+      companyId: "",
       billDate: "",
       phoneNumber: "",
       price: 0,
@@ -85,7 +87,7 @@ export function useEditBillViewModel(
 
     form.reset({
       branchId: detailQuery.data.branchId,
-      companyName: detailQuery.data.companyName,
+      companyId: detailQuery.data.companyId,
       billDate: toBillDateInputValue(detailQuery.data.billDate),
       phoneNumber: detailQuery.data.phoneNumber,
       price: detailQuery.data.price,
@@ -98,6 +100,22 @@ export function useEditBillViewModel(
       })),
     })
   }, [detailQuery.data, form])
+
+  function selectCompany(companyId: string): void {
+    const company = optionsQuery.data?.companies.find((item) => item.id === companyId)
+    if (!company) return
+    form.setValue("phoneNumber", company.phoneNumber, { shouldValidate: true })
+  }
+
+  useEffect(() => {
+    if (!detailQuery.data || !optionsQuery.data || !initialCompanyId) return
+    if (appliedInitialCompanyRef.current) return
+    appliedInitialCompanyRef.current = true
+    const company = optionsQuery.data.companies.find((item) => item.id === initialCompanyId)
+    if (!company) return
+    form.setValue("companyId", company.id)
+    form.setValue("phoneNumber", company.phoneNumber)
+  }, [detailQuery.data, optionsQuery.data, initialCompanyId, form])
 
   useEffect(() => {
     if (!user || !isBranchScopedDashboardUser(user) || form.getValues("branchId")) return
@@ -125,9 +143,7 @@ export function useEditBillViewModel(
   async function save(values: BillFormValues): Promise<void> {
     try {
       await mutateAsync(values)
-    } catch {
-      // error captured in mutationError state
-    }
+    } catch {}
   }
 
   const queryError = detailQuery.error ?? optionsQuery.error ?? userQuery.error
@@ -147,6 +163,7 @@ export function useEditBillViewModel(
   const state: EditBillViewModelState = {
     status,
     branchOptions: optionsQuery.data?.branches ?? [],
+    companyOptions: optionsQuery.data?.companies ?? [],
     bookOptions: optionsQuery.data?.books ?? [],
     showBranchField,
     error: mutationError?.message ?? queryError?.message ?? null,
@@ -158,5 +175,5 @@ export function useEditBillViewModel(
     isSaved,
   }
 
-  return { state, form, save }
+  return { state, form, save, selectCompany }
 }

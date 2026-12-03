@@ -13,6 +13,7 @@ export const validationKeys = {
   memberRequired: "validation.memberRequired",
   publicationDateRequired: "validation.publicationDateRequired",
   companyNameRequired: "validation.companyNameRequired",
+  companyRequired: "validation.companyRequired",
   billDateRequired: "validation.billDateRequired",
   phoneRequired: "validation.phoneRequired",
   phoneNumberRequired: "validation.phoneNumberRequired",

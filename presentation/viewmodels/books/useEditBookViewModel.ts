@@ -182,9 +182,7 @@ export function useEditBookViewModel(
     setError(null)
     try {
       await updateBookMutation.mutateAsync(values)
-    } catch {
-      // error handled in onError callback
-    }
+    } catch {}
   }
 
   function addLanguage(name: string): void {

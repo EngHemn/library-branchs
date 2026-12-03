@@ -1,4 +1,4 @@
-import { fakeBranches } from "@/data/fake/fakeBranches"
+import type { Branch } from "@/domain/entities/branch/Branch"
 import type { GroupListItem, GroupSummary } from "@/domain/entities/group/Group"
 import type { User } from "@/domain/entities/User"
 import type { GroupBranchOption } from "@/domain/repositories/GroupRepository"
@@ -6,15 +6,18 @@ import {
   getDashboardBranchScope,
   isBranchScopedDashboardUser,
   resolveUserBranchId,
-} from "@/lib/dashboardBranchScope"
+  toDashboardBranches,
+} from "@/domain/services/dashboardBranchScope"
 
-const allDashboardBranches = fakeBranches.map((branch) => ({
-  id: branch.id,
-  name: branch.branchName,
-}))
-
-export function getGroupBranchFormOptions(user: User): GroupBranchOption[] {
-  const branchScope = getDashboardBranchScope(user, allDashboardBranches)
+export function getGroupBranchFormOptions(
+  user: User,
+  branchDirectory: Branch[]
+): GroupBranchOption[] {
+  const branchScope = getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  )
 
   return branchScope.branches.map((branch) => ({
     id: branch.id,
@@ -26,15 +29,23 @@ export function getDefaultGroupBranchId(user: User): string {
   return resolveUserBranchId(user)
 }
 
-export function getScopedGroupBranchIds(user: User): string[] {
-  return getDashboardBranchScope(user, allDashboardBranches).branchIds
+export function getScopedGroupBranchIds(
+  user: User,
+  branchDirectory: Branch[]
+): string[] {
+  return getDashboardBranchScope(
+    user,
+    toDashboardBranches(branchDirectory),
+    branchDirectory
+  ).branchIds
 }
 
 export function filterGroupsByBranchScope(
   groups: GroupListItem[],
-  user: User
+  user: User,
+  branchDirectory: Branch[]
 ): GroupListItem[] {
-  const scopedBranchIds = getScopedGroupBranchIds(user)
+  const scopedBranchIds = getScopedGroupBranchIds(user, branchDirectory)
 
   if (isBranchScopedDashboardUser(user)) {
     const userBranchId = resolveUserBranchId(user)

@@ -11,6 +11,7 @@ export const dashboard = {
       members: "Members",
       sales: "Sales",
       staff: "Staff",
+      more: "More tabs",
     },
     emptyLabels: {
       bookings: "bookings",
@@ -239,6 +240,7 @@ export const dashboard = {
       members: "الأعضاء",
       sales: "المبيعات",
       staff: "الموظفون",
+      more: "المزيد من التبويبات",
     },
     emptyLabels: {
       bookings: "حجوزات",
@@ -467,6 +469,7 @@ export const dashboard = {
       members: "ئەندامەکان",
       sales: "فرۆشتن",
       staff: "ستاف",
+      more: "تابی زیاتر",
     },
     emptyLabels: {
       bookings: "حیجزکردن",

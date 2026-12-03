@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/data-table"
 import type { BillProduct } from "@/domain/entities/bill/BillDetail"
 import { BillActionButton } from "@/presentation/components/bills/BillActionButton"
-import { formatBillPrice } from "@/presentation/components/bills/billDisplay"
+import { formatBillPrice } from "@/presentation/helpers/billDisplay"
 import { useLocale } from "@/presentation/i18n/useLocale"
 import { useTranslation } from "@/presentation/i18n/useTranslation"
 

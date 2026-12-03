@@ -23,7 +23,7 @@ import { ShelfDetailsFields } from "@/presentation/components/shelves/ShelfDetai
 import { ShelfFormStepIndicator } from "@/presentation/components/shelves/ShelfFormStepIndicator"
 import {
   ShelfLocationStepFlow,
-  type LocationFormValues,
+  type LocationValuesController,
 } from "@/presentation/components/shelves/ShelfLocationStepFlow"
 import { ShelfReviewSummary } from "@/presentation/components/shelves/ShelfReviewSummary"
 import type { ShelfFormStep } from "@/presentation/viewmodels/shelves/CreateShelfViewModelState"
@@ -86,6 +86,16 @@ export function ShelfFormWizard({
   onUpdateLocationStep,
   onDeleteLocationStep,
 }: ShelfFormWizardProps) {
+  const locationForm: LocationValuesController = {
+    values: form.watch("locationValues"),
+    getValues: () => form.getValues("locationValues"),
+    setStepValue: (stepId, value) =>
+      form.setValue(`locationValues.${stepId}`, value, {
+        shouldValidate: true,
+      }),
+    setValues: (values) => form.setValue("locationValues", values),
+  }
+
   const router = useRouter()
   const { t } = useTranslation()
 
@@ -143,7 +153,7 @@ export function ShelfFormWizard({
 
           {currentStep === 2 && locationOptions ? (
             <ShelfLocationStepFlow
-              form={form as unknown as UseFormReturn<LocationFormValues>}
+              locationForm={locationForm}
               locationOptions={locationOptions}
               locationStepIndex={locationStepIndex}
               disabled={isSaving}

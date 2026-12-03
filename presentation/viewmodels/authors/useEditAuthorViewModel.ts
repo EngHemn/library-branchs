@@ -16,7 +16,7 @@ import type { EditAuthorStatus, EditAuthorViewModelState } from "./EditAuthorVie
 type EditAuthorViewModel = {
   state: EditAuthorViewModelState
   form: ReturnType<
-    typeof useForm<AuthorFormInput, unknown, AuthorFormValues>
+    typeof useForm<AuthorFormInput, undefined, AuthorFormValues>
   >
   save: (values: AuthorFormValues) => Promise<void>
 }
@@ -27,7 +27,7 @@ export function useEditAuthorViewModel(
 ): EditAuthorViewModel {
   const queryClient = useQueryClient()
 
-  const form = useForm<AuthorFormInput, unknown, AuthorFormValues>({
+  const form = useForm<AuthorFormInput, undefined, AuthorFormValues>({
     resolver: zodResolver(authorFormSchema),
     defaultValues: {
       name: "",
@@ -78,9 +78,7 @@ export function useEditAuthorViewModel(
   async function save(values: AuthorFormValues): Promise<void> {
     try {
       await mutateAsync(values)
-    } catch {
-      // error captured in mutationError state
-    }
+    } catch {}
   }
 
   const status: EditAuthorStatus =

@@ -1,6 +1,6 @@
 import type { User } from "@/domain/entities/User"
 import type { LoginType } from "@/domain/entities/LoginType"
-import { resolveUserBranchId } from "@/lib/dashboardBranchScope"
+import { resolveUserBranchId } from "@/domain/services/dashboardBranchScope"
 
 export const AUTH_SESSION_STORAGE_KEY = "liba.auth.current-user"
 
@@ -29,18 +29,23 @@ function resolveLoginType(
   return branchType === "sub" ? "sub" : "main"
 }
 
-function isUserShape(value: unknown): value is UserShape {
-  const record = value as Record<string, unknown>
-  const branchType = record.branchType
-  const loginType = record.loginType
+type StoredUserRecord = Partial<
+  Record<keyof UserShape, string | number | boolean | null>
+>
+
+function isUserShape(value: StoredUserRecord | null): value is UserShape {
+  if (typeof value !== "object" || value === null) {
+    return false
+  }
+
+  const branchType = value.branchType
+  const loginType = value.loginType
 
   return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof record.id === "string" &&
-    typeof record.username === "string" &&
-    typeof record.fullName === "string" &&
-    typeof record.role === "string" &&
+    typeof value.id === "string" &&
+    typeof value.username === "string" &&
+    typeof value.fullName === "string" &&
+    typeof value.role === "string" &&
     (branchType === "main" || branchType === "sub") &&
     (loginType === undefined ||
       loginType === "main" ||
@@ -61,7 +66,7 @@ export function readStoredSessionUser(): User | null {
   }
 
   try {
-    const parsedUser: unknown = JSON.parse(storedUser)
+    const parsedUser: StoredUserRecord | null = JSON.parse(storedUser)
 
     if (!isUserShape(parsedUser)) {
       return null

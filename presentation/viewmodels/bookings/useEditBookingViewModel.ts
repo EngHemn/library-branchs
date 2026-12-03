@@ -12,7 +12,7 @@ import {
   type BookingFormValues,
 } from "@/domain/schemas/bookingFormSchema"
 import type { BookingManagementUseCase } from "@/domain/usecases/bookings/BookingManagementUseCase"
-import type { BookingComboboxOption } from "@/presentation/components/bookings/BookingSearchCombobox"
+import type { BookingComboboxOption } from "@/presentation/viewmodels/bookings/EditBookingViewModelState"
 import type { EditBookingStatus, EditBookingViewModelState } from "./EditBookingViewModelState"
 
 type EditBookingViewModel = {
